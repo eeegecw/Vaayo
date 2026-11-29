@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/types/database";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown,
+  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle,
   CheckCircle2, Clock3, KeyRound, Loader2, Menu,
   Navigation, ShieldCheck, Users, Wallet, X,
   ClipboardList, AlertCircle, Phone, Mail
@@ -884,6 +884,10 @@ export default function VayoApp() {
                   <span className="help-card-label">FOR DRIVERS</span>
                   <h3>Interested in driving?</h3>
                   <p>Apply to join the local driver network. We’ll review your details before approval.</p>
+                  <a className="help-contact-card help-contact-card-whatsapp" href="https://wa.me/919961441424" target="_blank" rel="noopener noreferrer" aria-label="Message VAYO on WhatsApp at 9961441424">
+                    <span className="help-contact-icon"><MessageCircle size={15}/></span>
+                    <span><small>CHAT WITH US ON WHATSAPP</small><strong>9961441424</strong></span>
+                  </a>
                   <button onClick={() => go("driver")}>Read about applying <ArrowRight size={14}/></button>
                 </div>
               </article>
