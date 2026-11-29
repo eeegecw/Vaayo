@@ -17,7 +17,9 @@ export type Database = {
       bookings: {
         Row: {
           created_at: string
-          customer_id: string
+          customer_id: string | null
+          guest_name: string | null
+          guest_phone: string | null
           destination: string | null
           driver_id: string | null
           duration_hours: number | null
@@ -31,7 +33,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          customer_id: string
+          customer_id?: string | null
+          guest_name?: string | null
+          guest_phone?: string | null
           destination?: string | null
           driver_id?: string | null
           duration_hours?: number | null
@@ -45,7 +49,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          customer_id?: string
+          customer_id?: string | null
+          guest_name?: string | null
+          guest_phone?: string | null
           destination?: string | null
           driver_id?: string | null
           duration_hours?: number | null
