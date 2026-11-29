@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/types/database";
@@ -110,6 +110,7 @@ export default function VayoApp() {
   const [bookingBusy, setBookingBusy] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(false);
+  const bookingsRequestRef = useRef(0);
   const [notice, setNotice] = useState("");
   const [appName, setAppName] = useState("");
   const [licenseNumber, setLicenseNumber] = useState("");
@@ -275,20 +276,39 @@ export default function VayoApp() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (session?.user) void hydrateAccount(session.user);
-      else { setUser(null); setProfile(null); setBookings([]); setApplication(null); setView("home"); }
+      else { bookingsRequestRef.current += 1; setLoadingBookings(false); setUser(null); setProfile(null); setBookings([]); setApplication(null); setView("home"); }
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, [supabase, hydrateAccount]);
 
   const refreshBookings = useCallback(async () => {
-    if (!supabase || !user) return;
+    if (!supabase || !user) {
+      setBookings([]);
+      setLoadingBookings(false);
+      return;
+    }
+    const requestId = ++bookingsRequestRef.current;
+    const requestedUserId = user.id;
     setLoadingBookings(true);
-    const { data, error } = await supabase.from("bookings")
-      .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
-      .order("created_at", { ascending: false }).limit(100);
-    if (error) setNotice(error.message);
-    else setBookings((data ?? []) as Booking[]);
-    setLoadingBookings(false);
+    try {
+      const { data, error } = await supabase.from("bookings")
+        .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
+        .order("created_at", { ascending: false }).limit(100);
+      if (requestId !== bookingsRequestRef.current) return;
+      if (error) {
+        setNotice(`Unable to load bookings: ${error.message}`);
+      } else {
+        setBookings((data ?? []) as Booking[]);
+        setNotice((current) => current.startsWith("Unable to load bookings:") ? "" : current);
+      }
+    } catch (error) {
+      if (requestId === bookingsRequestRef.current) {
+        const message = error instanceof Error ? error.message : "A temporary connection problem occurred.";
+        setNotice(`Unable to load bookings: ${message}`);
+      }
+    } finally {
+      if (requestId === bookingsRequestRef.current) setLoadingBookings(false);
+    }
   }, [supabase, user]);
 
   const refreshDriverData = useCallback(async () => {
