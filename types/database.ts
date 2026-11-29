@@ -125,6 +125,15 @@ export type Database = {
           },
         ]
       }
+      support_requests: {
+        Row: { id: string; customer_id: string; booking_id: string | null; request_type: string; subject: string; message: string; reason: string | null; status: string; admin_note: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; customer_id: string; booking_id?: string | null; request_type: string; subject: string; message: string; reason?: string | null; status?: string; admin_note?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; customer_id?: string; booking_id?: string | null; request_type?: string; subject?: string; message?: string; reason?: string | null; status?: string; admin_note?: string | null; created_at?: string; updated_at?: string }
+        Relationships: [
+          { foreignKeyName: "support_requests_booking_id_fkey"; columns: ["booking_id"]; isOneToOne: false; referencedRelation: "bookings"; referencedColumns: ["id"] },
+          { foreignKeyName: "support_requests_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -179,6 +188,10 @@ export type Database = {
       }
       update_customer_contact: {
         Args: { p_full_name: string; p_phone: string }
+        Returns: undefined
+      }
+      admin_update_support_request: {
+        Args: { p_request_id: string; p_status: string; p_admin_note?: string | null }
         Returns: undefined
       }
       review_driver_application: {
