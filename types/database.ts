@@ -143,6 +143,15 @@ export type Database = {
         Update: { user_id?: string; photo_url?: string | null; experience_years?: number; bio?: string | null; updated_at?: string }
         Relationships: [{ foreignKeyName: "driver_profiles_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] }]
       }
+      notifications: {
+        Row: { id: string; user_id: string; booking_id: string | null; type: string; title: string; message: string; read_at: string | null; created_at: string }
+        Insert: { id?: string; user_id: string; booking_id?: string | null; type: string; title: string; message: string; read_at?: string | null; created_at?: string }
+        Update: { id?: string; user_id?: string; booking_id?: string | null; type?: string; title?: string; message?: string; read_at?: string | null; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "notifications_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "notifications_booking_id_fkey"; columns: ["booking_id"]; isOneToOne: false; referencedRelation: "bookings"; referencedColumns: ["id"] }
+        ]
+      }
       support_requests: {
         Row: { id: string; customer_id: string; booking_id: string | null; request_type: string; subject: string; message: string; reason: string | null; status: string; admin_note: string | null; created_at: string; updated_at: string }
         Insert: { id?: string; customer_id: string; booking_id?: string | null; request_type: string; subject: string; message: string; reason?: string | null; status?: string; admin_note?: string | null; created_at?: string; updated_at?: string }
