@@ -41,7 +41,18 @@ export default function VayoCursor() {
     };
 
     const pressCursor = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") cursor.classList.add("is-pressed");
+      if (event.pointerType !== "mouse") return;
+      cursor.classList.add("is-pressed");
+      cursor.classList.remove("is-click-spinning");
+      // Restart the one-turn animation on every click, including rapid clicks.
+      void cursor.offsetWidth;
+      cursor.classList.add("is-click-spinning");
+    };
+
+    const finishClickSpin = (event: AnimationEvent) => {
+      if (event.target === cursor.querySelector(".cursor-wheel-rotor")) {
+        cursor.classList.remove("is-click-spinning");
+      }
     };
 
     const releaseCursor = () => cursor.classList.remove("is-pressed");
@@ -49,6 +60,7 @@ export default function VayoCursor() {
       cursor.classList.remove("is-visible", "is-pressed");
     };
 
+    cursor.addEventListener("animationend", finishClickSpin);
     window.addEventListener("pointermove", moveCursor, { passive: true });
     window.addEventListener("pointerdown", pressCursor);
     window.addEventListener("pointerup", releaseCursor);
@@ -58,6 +70,7 @@ export default function VayoCursor() {
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      cursor.removeEventListener("animationend", finishClickSpin);
       window.removeEventListener("pointermove", moveCursor);
       window.removeEventListener("pointerdown", pressCursor);
       window.removeEventListener("pointerup", releaseCursor);
@@ -71,13 +84,15 @@ export default function VayoCursor() {
   return (
     <div ref={cursorRef} className="vayo-custom-cursor" aria-hidden="true">
       <svg viewBox="0 0 40 40" focusable="false">
-        <circle className="cursor-wheel-rim" cx="20" cy="20" r="16.2" />
-        <circle className="cursor-wheel-inner-rim" cx="20" cy="20" r="12.7" />
-        <path className="cursor-wheel-spokes" d="M20 18.8 20 5.8 M18.1 21 8.2 27.2 M21.9 21 31.8 27.2" />
-        <circle className="cursor-wheel-hub" cx="20" cy="20" r="4.4" />
-        <circle className="cursor-wheel-bolt" cx="20" cy="8.9" r="1.15" />
-        <circle className="cursor-wheel-bolt" cx="10.5" cy="25.4" r="1.15" />
-        <circle className="cursor-wheel-bolt" cx="29.5" cy="25.4" r="1.15" />
+        <g className="cursor-wheel-rotor">
+          <circle className="cursor-wheel-rim" cx="20" cy="20" r="16.2" />
+          <circle className="cursor-wheel-inner-rim" cx="20" cy="20" r="12.7" />
+          <path className="cursor-wheel-spokes" d="M20 18.8 20 5.8 M18.1 21 8.2 27.2 M21.9 21 31.8 27.2" />
+          <circle className="cursor-wheel-hub" cx="20" cy="20" r="4.4" />
+          <circle className="cursor-wheel-bolt" cx="20" cy="8.9" r="1.15" />
+          <circle className="cursor-wheel-bolt" cx="10.5" cy="25.4" r="1.15" />
+          <circle className="cursor-wheel-bolt" cx="29.5" cy="25.4" r="1.15" />
+        </g>
       </svg>
     </div>
   );
