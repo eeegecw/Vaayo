@@ -172,7 +172,7 @@ export type Database = {
       }
     }
     Functions: {
-      get_public_vayo_stats: {
+      get_admin_analytics: { Args: { p_days?: number }; Returns: Json }\n      get_public_vayo_stats: {
         Args: Record<PropertyKey, never>
         Returns: { completed_trips: number; registered_drivers: number; customers_served: number }[]
       }
