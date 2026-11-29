@@ -249,7 +249,7 @@ export default function VayoApp() {
     const { error } = await supabase.from("customer_reviews").insert({ booking_id: reviewBookingId, customer_id: user.id, rating: reviewRating, review_text: cleanReview });
     setReviewBusy(false);
     if (error) setNotice(error.code === "23505" ? "You have already reviewed this completed trip." : error.message);
-    else { setNotice("Thank you! Your verified trip review is now visible on VAYO."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await (supabase as any).from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
+    else { setNotice("Thank you! Your verified trip review is now visible on VAYO."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await supabase.from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
   }
 
   useEffect(() => {
