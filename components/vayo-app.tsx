@@ -318,7 +318,7 @@ export default function VayoApp() {
     if (!supabase || !user || unreadNotifications === 0) return;
     const readAt = new Date().toISOString();
     setNotifications((current) => current.map((item) => item.read_at ? item : { ...item, read_at: readAt }));
-    await (supabase as any).from("notifications").update({ read_at: readAt }).eq("user_id", user.id).is("read_at", null);
+    await supabase.from("notifications").update({ read_at: readAt }).eq("user_id", user.id).is("read_at", null);
   }
 
   async function submitSupportRequest(event: FormEvent<HTMLFormElement>) {
