@@ -391,8 +391,9 @@ export default function VayoApp() {
   }, [supabase]);
 
   const pricingConfigured = Boolean(pricingSettings && (
-    (pricingSettings.one_way_base_fare > 0 && pricingSettings.per_km_rate > 0) ||
-    pricingSettings.hourly_rate > 0 || pricingSettings.full_day_rate > 0
+    service === "one_way" ? pricingSettings.per_km_rate > 0 :
+    service === "hourly" ? pricingSettings.hourly_rate > 0 :
+    pricingSettings.full_day_rate > 0
   ));
   const estimatedFare = useMemo(() => {
     if (!pricingConfigured || !pricingSettings) return null;
