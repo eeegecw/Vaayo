@@ -114,9 +114,9 @@ export default function VayoApp() {
   const [durationHours, setDurationHours] = useState("2");
   const [bookingBusy, setBookingBusy] = useState(false);
   const [pricingSettings, setPricingSettings] = useState<PricingSettings | null>(null);
-  const [pricingDraft, setPricingDraft] = useState({ one_way_base_fare: "0", per_km_rate: "0", hourly_rate: "0", full_day_rate: "0", minimum_fare: "0" });
+  const [pricingDraft, setPricingDraft] = useState({ one_way_base_fare: "0", per_km_rate: "10", hourly_rate: "0", full_day_rate: "0", minimum_fare: "0" });
   const [pricingBusy, setPricingBusy] = useState(false);
-  const [estimateDistance, setEstimateDistance] = useState("10");
+  const [estimateDistance, setEstimateDistance] = useState("20");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
@@ -398,7 +398,7 @@ export default function VayoApp() {
     if (!pricingConfigured || !pricingSettings) return null;
     const distance = Math.max(0, Number(estimateDistance) || 0);
     const raw = service === "one_way"
-      ? pricingSettings.one_way_base_fare + distance * pricingSettings.per_km_rate
+      ? Math.max(distance, 20) * 10
       : service === "hourly"
         ? Number(durationHours) * pricingSettings.hourly_rate
         : pricingSettings.full_day_rate;
@@ -1194,9 +1194,9 @@ export default function VayoApp() {
                 {service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                 <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
                 <div className="vayo-estimator">
-                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>Indicative price based on VAYO&apos;s configured rates.</p></div><Wallet size={20}/></div>
-                  {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
-                  {service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
+                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>₹10/km with a 20 km minimum. Fuel costs are excluded.</p></div><Wallet size={20}/></div>
+                  {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="0.1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
+                  {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × ₹10/km. Minimum charge: ₹200. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
                   {service === "full_day" && <p className="vayo-estimator-detail">Full-day service rate</p>}
                   <div className="vayo-estimator-total">{estimatedFare !== null ? rupees(estimatedFare) : "Not configured yet"}</div>
                   <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the VAYO team after reviewing your request." : "VAYO admin needs to configure pricing rates before estimates can be shown."}</small>
@@ -1352,14 +1352,14 @@ export default function VayoApp() {
             <section className="data-panel vayo-pricing-admin">
               <div className="data-panel-head"><div><h3>Fare estimator pricing</h3><span className="section-sub">Configure the rates used for customer estimates.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> ADMIN ONLY</span></div>
               <form className="vayo-pricing-form" onSubmit={savePricingSettings}>
-                <div className="field"><label>ONE-WAY BASE FARE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.one_way_base_fare} onChange={(e) => setPricingDraft({...pricingDraft,one_way_base_fare:e.target.value})}/></div>
-                <div className="field"><label>RATE PER KM (₹)</label><input type="number" min="0" step="1" value={pricingDraft.per_km_rate} onChange={(e) => setPricingDraft({...pricingDraft,per_km_rate:e.target.value})}/></div>
+                <div className="field"><label>ONE-WAY BASE FARE (₹) — NOT USED</label><input type="number" min="0" step="1" value={pricingDraft.one_way_base_fare} onChange={(e) => setPricingDraft({...pricingDraft,one_way_base_fare:e.target.value})}/></div>
+                <div className="field"><label>RATE PER KM (₹) — STANDARD ₹10</label><input type="number" min="0" step="1" value={pricingDraft.per_km_rate} onChange={(e) => setPricingDraft({...pricingDraft,per_km_rate:e.target.value})}/></div>
                 <div className="field"><label>HOURLY RATE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.hourly_rate} onChange={(e) => setPricingDraft({...pricingDraft,hourly_rate:e.target.value})}/></div>
                 <div className="field"><label>FULL-DAY RATE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.full_day_rate} onChange={(e) => setPricingDraft({...pricingDraft,full_day_rate:e.target.value})}/></div>
                 <div className="field"><label>MINIMUM FARE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.minimum_fare} onChange={(e) => setPricingDraft({...pricingDraft,minimum_fare:e.target.value})}/></div>
                 <button className="button button-dark" type="submit" disabled={pricingBusy}>{pricingBusy ? <Loader2 size={14} className="spinner"/> : <CheckCircle2 size={14}/>} Save pricing rules</button>
               </form>
-              <p className="vayo-pricing-note">One-way estimate = base fare + entered distance × rate per km. Hourly and full-day estimates use their respective rates. Minimum fare applies to all services. Final admin quote remains authoritative.</p>
+              <p className="vayo-pricing-note">One-way fare = ₹10 × billable distance, with a 20 km minimum (₹200). Petrol and diesel costs are excluded and are not added separately. Hourly/full-day rates remain separate. Final admin quote remains authoritative.</p>
             </section>
             <section className="data-panel vayo-analytics-panel">
               <div className="data-panel-head vayo-analytics-head"><div><h3><BarChart3 size={17}/> Business analytics</h3><span className="admin-panel-caption">Live database reporting · booking creation date</span></div><div className="vayo-analytics-filters">{[{days:7,label:"7D"},{days:30,label:"30D"},{days:90,label:"90D"},{days:365,label:"1Y"}].map((item) => <button key={item.days} className={analyticsDays === item.days ? "active" : ""} onClick={() => setAnalyticsDays(item.days)}>{item.label}</button>)}</div></div>
