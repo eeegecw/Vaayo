@@ -26,16 +26,12 @@ export default function VayoCursor() {
       const y = event.clientY;
       const overConvertible = document.elementFromPoint(x, y)?.closest(".poster-car-scene");
       cursor.classList.toggle("is-near-convertible", Boolean(overConvertible));
-      const dx = x - lastX;
-      const dy = y - lastY;
-      const tilt = Math.max(-7, Math.min(7, dx * 0.12 + dy * 0.05));
-
       lastX = x;
       lastY = y;
 
       if (frame) window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${tilt}deg)`;
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
         cursor.classList.add("is-visible");
       });
     };
@@ -50,7 +46,7 @@ export default function VayoCursor() {
     };
 
     const finishClickSpin = (event: AnimationEvent) => {
-      if (event.target === cursor.querySelector(".cursor-wheel-rotor")) {
+      if (event.target === cursor.querySelector("svg")) {
         cursor.classList.remove("is-click-spinning");
       }
     };
@@ -84,7 +80,7 @@ export default function VayoCursor() {
   return (
     <div ref={cursorRef} className="vayo-custom-cursor" aria-hidden="true">
       <svg viewBox="0 0 40 40" focusable="false">
-        <g className="cursor-wheel-rotor">
+        <g>
           <circle className="cursor-wheel-rim" cx="20" cy="20" r="16.2" />
           <circle className="cursor-wheel-inner-rim" cx="20" cy="20" r="12.7" />
           <path className="cursor-wheel-spokes" d="M20 18.8 20 5.8 M18.1 21 8.2 27.2 M21.9 21 31.8 27.2" />
