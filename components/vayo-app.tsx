@@ -1194,7 +1194,7 @@ export default function VayoApp() {
                 {service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                 <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
                 <div className="vayo-estimator">
-                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>Indicative price based on VAYO's configured rates.</p></div><Wallet size={20}/></div>
+                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>Indicative price based on VAYO&apos;s configured rates.</p></div><Wallet size={20}/></div>
                   {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
                   {service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
                   {service === "full_day" && <p className="vayo-estimator-detail">Full-day service rate</p>}
