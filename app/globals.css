@@ -5678,3 +5678,21 @@ td { color: #38303d; }
 .vayo-notification-item > i { flex:0 0 7px; width:7px; height:7px; margin:5px 0 0 auto; border-radius:50%; background:#8a6799; }
 .vayo-notification-empty { padding:28px 20px; color:#918596; text-align:center; font:500 11px/1.6 "Manrope",sans-serif; }
 @media(max-width:680px) { .vayo-notification-wrap { margin-left:auto; } .vayo-notification-panel { position:fixed; top:72px; right:12px; } }
+
+
+/* Guest booking tracking — responsive customer view */
+.vayo-guest-booking-list{display:grid;gap:18px;padding:4px 0}
+.vayo-guest-booking{border:1px solid var(--line,#e8e3eb);border-radius:18px;padding:20px;background:var(--surface,#fff);display:grid;gap:14px}
+.vayo-guest-booking-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vayo-guest-booking-head h3{margin:5px 0 0;font-size:20px}
+.vayo-guest-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-weight:600}
+.vayo-guest-booking-meta{display:flex;gap:36px;flex-wrap:wrap;border-top:1px solid var(--line,#e8e3eb);padding-top:14px}
+.vayo-guest-booking-meta>div{display:grid;gap:5px}
+.vayo-guest-booking-meta small{font-size:10px;letter-spacing:.12em;color:var(--muted,#817887)}
+.vayo-guest-booking-meta a{font-size:13px}
+.vayo-guest-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0}
+.vayo-progress-step{display:grid;justify-items:center;align-content:start;gap:7px;text-align:center;position:relative;color:var(--muted,#817887)}
+.vayo-progress-step span{width:27px;height:27px;border:1px solid var(--line,#d8d0df);border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--surface,#fff)}
+.vayo-progress-step.done span{background:#6f4c91;color:white;border-color:#6f4c91}
+.vayo-progress-step small{font-size:10px;line-height:1.35}
+@media(max-width:640px){.vayo-guest-booking{padding:15px}.vayo-guest-booking-head{flex-direction:column}.vayo-guest-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.vayo-guest-booking-meta{gap:20px}}
