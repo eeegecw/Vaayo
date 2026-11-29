@@ -525,6 +525,20 @@ export default function VayoApp() {
   const assignedBookings = bookings.filter((b) => b.driver_id === user?.id);
   const pendingCount = bookings.filter((b) => b.status === "requested").length;
   const revenueQuotes = bookings.filter((b) => b.quoted_fare !== null).length;
+  const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const monthKey = todayKey.slice(0, 7);
+  const adminTodayBookings = bookings.filter((b) => b.created_at && new Date(b.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === todayKey).length;
+  const adminMonthCompleted = bookings.filter((b) => b.status === "completed" && b.created_at?.slice(0, 7) === monthKey);
+  const adminMonthRevenue = adminMonthCompleted.reduce((sum, b) => sum + Number(b.quoted_fare ?? 0), 0);
+  const adminActiveDrivers = new Set(bookings.filter((b) => b.driver_id && ["assigned", "in_progress"].includes(b.status)).map((b) => b.driver_id)).size;
+  const adminCancelled = bookings.filter((b) => b.status === "cancelled").length;
+  const adminTrend = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    const key = date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    return { key, label: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" }).format(date), count: bookings.filter((b) => b.created_at && new Date(b.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === key).length };
+  });
+  const adminTrendMax = Math.max(1, ...adminTrend.map((day) => day.count));
 
   function openAuth(mode: "signin" | "signup") {
     setDesktopMenuOpen(null);
@@ -1089,7 +1103,28 @@ export default function VayoApp() {
         <main className="page-content">
           {profile?.role !== "admin" ? <div className="application-card"><span className="empty-icon"><ShieldCheck size={22}/></span><h2>Admin access required</h2><p>This area is restricted to authorized VAYO administrators. Admin role must be granted securely in the Supabase database.</p></div> : <>
             <div className="page-heading"><div><div className="eyebrow">Operations control</div><h1>Admin dashboard</h1><p className="section-sub">Review requests, set fares and approve driver partners.</p></div><button className="button button-outline" onClick={() => { void refreshBookings(); void refreshAdminData(); }}>Refresh data</button></div>
-            <div className="dashboard-grid"><div className="stat-card"><ClipboardList className="stat-icon" size={19}/><div className="stat-label">All bookings</div><div className="stat-value">{bookings.length}</div></div><div className="stat-card"><Clock3 className="stat-icon" size={19}/><div className="stat-label">New requests</div><div className="stat-value">{pendingCount}</div></div><div className="stat-card"><Users className="stat-icon" size={19}/><div className="stat-label">Verified drivers</div><div className="stat-value">{drivers.length}</div></div></div>
+            <div className="admin-metrics-grid">
+              <div className="admin-metric-card"><span className="admin-metric-icon"><ClipboardList size={18}/></span><div className="admin-metric-label">Bookings today</div><div className="admin-metric-value">{adminTodayBookings}</div><small>Requests received today</small></div>
+              <div className="admin-metric-card"><span className="admin-metric-icon"><Wallet size={18}/></span><div className="admin-metric-label">Monthly revenue</div><div className="admin-metric-value">{rupees(adminMonthRevenue)}</div><small>Completed bookings created this month</small></div>
+              <div className="admin-metric-card"><span className="admin-metric-icon"><Users size={18}/></span><div className="admin-metric-label">Active drivers</div><div className="admin-metric-value">{adminActiveDrivers}</div><small>Currently assigned or on a trip</small></div>
+              <div className="admin-metric-card"><span className="admin-metric-icon"><AlertCircle size={18}/></span><div className="admin-metric-label">Cancellations</div><div className="admin-metric-value">{adminCancelled}</div><small>All recorded cancellations</small></div>
+              <div className="admin-metric-card"><span className="admin-metric-icon"><Clock3 size={18}/></span><div className="admin-metric-label">Pending applications</div><div className="admin-metric-value">{applications.length}</div><small>Awaiting admin review</small></div>
+              <div className="admin-metric-card"><span className="admin-metric-icon"><CarFront size={18}/></span><div className="admin-metric-label">Registered drivers</div><div className="admin-metric-value">{drivers.length}</div><small>Approved driver accounts</small></div>
+            </div>
+            <div className="admin-overview-grid">
+              <section className="data-panel admin-trend-panel">
+                <div className="data-panel-head"><div><h3>Booking activity</h3><span className="admin-panel-caption">Last 7 days · based on booking creation date</span></div><span className="admin-panel-total">{adminTrend.reduce((sum, day) => sum + day.count, 0)} bookings</span></div>
+                <div className="admin-trend-chart" role="img" aria-label="Booking counts for the last seven days">
+                  {adminTrend.map((day) => <div className="admin-trend-day" key={day.key}><strong>{day.count}</strong><div className="admin-trend-track"><span style={{ height: `${Math.max(day.count > 0 ? 10 : 3, (day.count / adminTrendMax) * 100)}%` }}/></div><small>{day.label}</small></div>)}
+                </div>
+              </section>
+              <section className="data-panel admin-status-panel">
+                <div className="data-panel-head"><h3>Booking snapshot</h3><span className="admin-panel-caption">Current records</span></div>
+                <div className="admin-status-list">
+                  {(["requested","quoted","confirmed","assigned","in_progress","completed","declined","cancelled"] as const).map((status) => <div className="admin-status-row" key={status}><span><i className={`admin-status-dot ${status}`}/>{prettyStatus(status)}</span><strong>{bookings.filter((b) => b.status === status).length}</strong></div>)}
+                </div>
+              </section>
+            </div>
             <div className="data-panel" style={{ marginBottom: 22 }}>
               <div className="data-panel-head">
                 <h3>Booking requests & fare control</h3>
