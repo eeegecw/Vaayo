@@ -4130,8 +4130,11 @@ td { color: #38303d; }
 @keyframes vayo-cursor-wheel-spin {
   to { transform: rotate(360deg); }
 }
-.vayo-custom-cursor.is-near-convertible svg {
+.vayo-custom-cursor.is-near-convertible .cursor-wheel-rotor {
   animation: vayo-cursor-wheel-spin .75s linear infinite;
+}
+.vayo-custom-cursor.is-click-spinning .cursor-wheel-rotor {
+  animation: vayo-cursor-wheel-spin .55s ease-out 1;
 }
 
 .vayo-custom-cursor svg {
