@@ -295,7 +295,7 @@ export default function VayoApp() {
     void loadNotifications();
     const channel = client.channel("vayo-notifications-" + user.id)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + user.id }, (payload) => {
-        if (active) setNotifications((current) => [payload.new, ...current].slice(0, 30));
+        if (active) setNotifications((current) => [(payload.new as unknown as AppNotification), ...current].slice(0, 30));
       })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
