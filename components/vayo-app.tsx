@@ -799,7 +799,8 @@ export default function VayoApp() {
     }
     setAdminBusyId("");
   }
-\n  async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
+
+  async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
     if (!supabase) return;
     setAdminBusyId(bookingId);
     const { error } = await supabase.rpc("driver_update_booking_status", {
