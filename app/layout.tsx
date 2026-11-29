@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import VayoCursor from "@/components/vayo-cursor";
+import VayoIntro from "@/components/vayo-intro";
 
 export const metadata: Metadata = {
   title: "VAYO — A driver for your car",
@@ -16,5 +17,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}<VayoCursor /></body></html>;
+  return <html lang="en"><body><VayoIntro />{children}<VayoCursor /></body></html>;
 }
