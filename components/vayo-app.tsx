@@ -29,6 +29,7 @@ type PublicStats = { completed_trips: number; registered_drivers: number; custom
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
 type SavedLocation = { id: string; user_id: string; label: string; address: string; created_at: string };
+type AppNotification = { id: string; user_id: string; booking_id: string | null; type: string; title: string; message: string; read_at: string | null; created_at: string };
 type PricingSettings = { id: boolean; one_way_base_fare: number; per_km_rate: number; hourly_rate: number; full_day_rate: number; minimum_fare: number; updated_at?: string };
 type AdminAnalytics = { days: number; summary: { total_bookings: number; completed_bookings: number; cancelled_bookings: number; active_bookings: number; unique_customers: number; completed_fare_value: number; average_completed_fare: number }; daily: { day: string; bookings: number; completed: number }[]; services: { service_type: string; bookings: number; completed: number; fare_value: number }[]; drivers: { driver_id: string; driver_name: string; assigned_trips: number; completed_trips: number; fare_value: number }[] };
 
@@ -122,6 +123,8 @@ export default function VayoApp() {
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
   const [notice, setNotice] = useState("");
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [appName, setAppName] = useState("");
   const [licenseNumber, setLicenseNumber] = useState("");
   const [applicationBusy, setApplicationBusy] = useState(false);
@@ -280,6 +283,43 @@ export default function VayoApp() {
       .then(({ data, error }: { data: CustomerReview[] | null; error: unknown }) => { if (active && !error) setCustomerReviews(data ?? []); });
     return () => { active = false; };
   }, [supabase]);
+
+  useEffect(() => {
+    if (!supabase || !user) { setNotifications([]); return; }
+    let active = true;
+    const client = supabase as any;
+    const loadNotifications = async () => {
+      const { data, error } = await client.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(30);
+      if (active && !error) setNotifications((data ?? []) as AppNotification[]);
+    };
+    void loadNotifications();
+    const channel = client.channel("vayo-notifications-" + user.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + user.id }, (payload: { new: AppNotification }) => {
+        if (active) setNotifications((current) => [payload.new, ...current].slice(0, 30));
+      })
+      .subscribe();
+    return () => { active = false; void client.removeChannel(channel); };
+  }, [supabase, user]);
+
+  const unreadNotifications = notifications.filter((item) => !item.read_at).length;
+
+  async function markNotificationRead(item: AppNotification) {
+    if (!supabase || !user) return;
+    if (!item.read_at) {
+      const readAt = new Date().toISOString();
+      setNotifications((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: readAt } : entry));
+      await (supabase as any).from("notifications").update({ read_at: readAt }).eq("id", item.id).eq("user_id", user.id);
+    }
+    setNotificationsOpen(false);
+    if (item.booking_id) go("bookings");
+  }
+
+  async function markAllNotificationsRead() {
+    if (!supabase || !user || unreadNotifications === 0) return;
+    const readAt = new Date().toISOString();
+    setNotifications((current) => current.map((item) => item.read_at ? item : { ...item, read_at: readAt }));
+    await (supabase as any).from("notifications").update({ read_at: readAt }).eq("user_id", user.id).is("read_at", null);
+  }
 
   async function submitSupportRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -828,6 +868,23 @@ export default function VayoApp() {
             {user && profile?.role === "admin" && <button className={`nav-link nav-direct ${view === "admin" ? "active" : ""}`} onClick={() => go("admin")}>Admin</button>}
           </nav>
 
+          {user && (
+            <div className="vayo-notification-wrap">
+              <button className="vayo-notification-trigger" aria-label={`Notifications, ${unreadNotifications} unread`} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}>
+                <Bell size={18}/>
+                {unreadNotifications > 0 && <span className="vayo-notification-count">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+              </button>
+              {notificationsOpen && <div className="vayo-notification-panel">
+                <div className="vayo-notification-panel-head"><div><strong>Notifications</strong><small>{unreadNotifications} unread</small></div><button onClick={() => void markAllNotificationsRead()} disabled={unreadNotifications === 0}>Mark all read</button></div>
+                <div className="vayo-notification-list">
+                  {notifications.length === 0 ? <div className="vayo-notification-empty">You’re all caught up. Booking updates will appear here.</div> : notifications.map((item) => <button type="button" className={`vayo-notification-item ${item.read_at ? "" : "unread"}`} key={item.id} onClick={() => void markNotificationRead(item)}>
+                    <span className="vayo-notification-icon"><Bell size={15}/></span><span className="vayo-notification-copy"><strong>{item.title}</strong><span>{item.message}</span><small>{new Date(item.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small></span>
+                    {!item.read_at && <i/>}
+                  </button>)}
+                </div>
+              </div>}
+            </div>
+          )}
           <div className="nav-account">
             {user ? (
               <>
