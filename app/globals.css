@@ -4919,3 +4919,82 @@ td { color: #38303d; }
   .footer-floating-car { transition: none !important; animation: none !important; }
   .footer-showcase-stage::before { transition: none !important; }
 }
+
+
+/* Live VAYO platform statistics */
+.vayo-stats-section {
+  display: grid;
+  grid-template-columns: minmax(220px, .9fr) minmax(0, 1.7fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+  padding: clamp(42px, 6vw, 78px) 5.5vw;
+  background: #17131b;
+  color: #f4edf5;
+}
+.vayo-stats-heading .eyebrow { color: #b69ac4; }
+.vayo-stats-heading h2 {
+  margin: 12px 0 10px;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+.vayo-stats-heading p {
+  max-width: 360px;
+  margin: 0;
+  color: #b9afbd;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.vayo-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-left: 1px solid rgba(236, 221, 241, .2);
+}
+.vayo-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  padding: 8px clamp(16px, 2.5vw, 36px);
+  border-right: 1px solid rgba(236, 221, 241, .2);
+}
+.vayo-stat-number {
+  color: #f8eff9;
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: clamp(38px, 5vw, 66px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums;
+}
+.vayo-stat-number > span { color: #b99ac9; font-size: .55em; vertical-align: top; }
+.vayo-stat-label {
+  color: #b9aebe;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .13em;
+}
+.vayo-stats-footnote {
+  grid-column: 2;
+  justify-self: end;
+  color: #8f8293;
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+@media (max-width: 760px) {
+  .vayo-stats-section { grid-template-columns: 1fr; gap: 28px; padding: 42px 22px; }
+  .vayo-stats-grid { border-left: 0; }
+  .vayo-stat-item { padding: 6px 12px; }
+  .vayo-stat-number { font-size: clamp(32px, 9vw, 48px); }
+  .vayo-stat-label { font-size: 8px; letter-spacing: .08em; }
+  .vayo-stats-footnote { grid-column: 1; justify-self: start; }
+}
+@media (max-width: 420px) {
+  .vayo-stats-grid { gap: 0; }
+  .vayo-stat-item { padding: 5px 8px; }
+  .vayo-stat-number { font-size: 32px; }
+  .vayo-stat-label { font-size: 7px; }
+}
