@@ -649,40 +649,80 @@ export default function VayoApp() {
   }
 
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setNotice("");
-    if (!supabase) { setNotice("Booking service is temporarily unavailable. Please call VAYO."); return; }
-    const normalizedPhone = customerPhone.replace(/[\s()-]/g, "");
-    if (!customerName.trim() || !/^\+?[0-9]{10,15}$/.test(normalizedPhone)) {
-      setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed)."); return;
-    }
-    if (!pickup.trim() || (service === "one_way" && !destination.trim())) {
-      setNotice("Please enter your pickup and destination."); return;
-    }
-    setBookingBusy(true);
-    const trackingToken = Array.from(window.crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    const { data: bookingId, error } = await supabase.rpc("create_guest_booking_with_tracking", {
-      p_guest_name: customerName.trim(),
-      p_guest_phone: normalizedPhone,
-      p_service_type: service,
-      p_pickup: pickup.trim(),
-      p_destination: destination.trim() || null,
-      p_scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
-      p_duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
-      p_tracking_token: trackingToken,
-    });
-    setBookingBusy(false);
-    if (error || !bookingId) {
-      setNotice(error?.message ?? "We couldn't submit your request. Please try again.");
+    event.preventDefault();
+    setNotice("");
+    if (bookingBusy) return;
+    if (!supabase) {
+      setNotice("Booking service is temporarily unavailable. Please call VAYO at 9961441424.");
       return;
     }
-    const nextTokens = [trackingToken, ...guestTrackingTokens].slice(0, 50);
-    try { window.localStorage.setItem("vayo_guest_booking_tokens_v1", JSON.stringify(nextTokens)); } catch { setNotice("Booking created, but this browser could not save tracking access. Keep your booking reference: #" + String(bookingId).slice(0, 7).toUpperCase()); return; }
-    setGuestTrackingTokens(nextTokens);
-    const { data: progress } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: nextTokens });
-    setGuestBookings((progress ?? []) as GuestBookingProgress[]);
-    setView("tracking");
-    setNotice("Booking request received! Your reference is #" + String(bookingId).slice(0, 7).toUpperCase() + ". Your booking is saved on this device. VAYO will contact you on " + normalizedPhone + ".");
-    setDestination(""); setScheduledAt(""); setDurationHours("2");
+
+    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
+    if (!customerName.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+      setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed).");
+      return;
+    }
+    if (!pickup.trim() || (service === "one_way" && !destination.trim())) {
+      setNotice("Please enter your pickup and destination.");
+      return;
+    }
+
+    setBookingBusy(true);
+    try {
+      // Generate a cryptographically secure device access token before creating the booking.
+      const randomBytes = new Uint8Array(32);
+      if (!window.crypto?.getRandomValues) {
+        throw new Error("This browser does not support secure booking access. Please update your browser or call VAYO at 9961441424.");
+      }
+      window.crypto.getRandomValues(randomBytes);
+      const trackingToken = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+      const { data: bookingId, error } = await supabase.rpc("create_guest_booking_with_tracking", {
+        p_guest_name: customerName.trim(),
+        p_guest_phone: normalizedPhone,
+        p_service_type: service,
+        p_pickup: pickup.trim(),
+        p_destination: destination.trim() || null,
+        p_scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        p_duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
+        p_tracking_token: trackingToken,
+      });
+      if (error) throw new Error(error.message || "We couldn't submit your request.");
+      if (!bookingId) throw new Error("VAYO did not return a booking reference. Please try again.");
+
+      const nextTokens = [trackingToken, ...guestTrackingTokens].slice(0, 50);
+      let trackingSaved = false;
+      try {
+        window.localStorage.setItem("vayo_guest_booking_tokens_v1", JSON.stringify(nextTokens));
+        trackingSaved = true;
+      } catch {
+        // Some mobile browsers and private modes block local storage. The booking itself is already saved.
+      }
+      setGuestTrackingTokens(nextTokens);
+
+      const { data: progress, error: progressError } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: nextTokens });
+      if (!progressError && progress) setGuestBookings(progress as GuestBookingProgress[]);
+      else setGuestBookings((current) => current.some((item) => item.id === bookingId) ? current : [{
+        id: String(bookingId), service_type: service, pickup: pickup.trim(),
+        destination: destination.trim() || null, scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
+        status: "requested", quoted_fare: null, created_at: new Date().toISOString(),
+        driver_name: null, driver_phone: null, tracking_token: trackingToken, review_submitted: false,
+      }, ...current]);
+
+      setView("tracking");
+      const reference = "#" + String(bookingId).slice(0, 7).toUpperCase();
+      setNotice(trackingSaved
+        ? "Booking request received! Your reference is " + reference + ". Your booking is saved on this device. VAYO will contact you on " + normalizedPhone + "."
+        : "Your booking was received! Reference: " + reference + ". This browser blocks device storage, so keep this tab open to track the request. VAYO will contact you on " + normalizedPhone + ".");
+      setDestination("");
+      setScheduledAt("");
+      setDurationHours("2");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "We couldn't submit your request. Please check your connection and try again, or call VAYO at 9961441424.");
+    } finally {
+      setBookingBusy(false);
+    }
   }
 
   async function submitDriverApplication(event: FormEvent<HTMLFormElement>) {
