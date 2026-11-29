@@ -17,7 +17,10 @@ type Role = "customer" | "driver" | "admin";
 type View = "home" | "bookings" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
-type Booking = Omit<Tables<"bookings">, "service_type"> & {
+type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
+  customer_id: string | null;
+  guest_name: string | null;
+  guest_phone: string | null;
   service_type: ServiceType;
   customer: Pick<Tables<"profiles">, "full_name" | "phone">[];
   assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone">[];
@@ -497,7 +500,7 @@ export default function VayoApp() {
     setLoadingBookings(true);
     try {
       const { data, error } = await supabase.from("bookings")
-        .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
+        .select("id,customer_id,guest_name,guest_phone,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
         .order("created_at", { ascending: false }).limit(100);
       if (requestId !== bookingsRequestRef.current) return;
       if (error) {
@@ -628,39 +631,31 @@ export default function VayoApp() {
 
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice("");
-    if (!user) { setAuthOpen(true); setAuthMode("signin"); setAuthError("Sign in with your email and password to request a driver."); return; }
-    if (!supabase) return;
-    const normalizedPhone = customerPhone.replace(/[\s()-]/g, "");
-    if (!customerName.trim() || !/^\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+    if (!supabase) { setNotice("Booking service is temporarily unavailable. Please call VAYO."); return; }
+    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
+    if (!customerName.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
       setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed)."); return;
     }
     if (!pickup.trim() || (service === "one_way" && !destination.trim())) {
       setNotice("Please enter your pickup and destination."); return;
     }
     setBookingBusy(true);
-    const { error: profileError } = await supabase.rpc("update_customer_contact", {
-      p_full_name: customerName.trim(),
-      p_phone: normalizedPhone,
-    });
-    if (profileError) {
-      setBookingBusy(false);
-      setNotice(`Could not save your contact details: ${profileError.message}`);
-      return;
-    }
-    setProfile((current) => current ? { ...current, full_name: customerName.trim(), phone: normalizedPhone } : current);
-    const { error } = await supabase.from("bookings").insert({
-      customer_id: user.id, service_type: service, pickup: pickup.trim(),
-      destination: destination.trim() || null,
-      scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
-      duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
-      status: "requested",
+    const { data: bookingId, error } = await supabase.rpc("create_guest_booking", {
+      p_guest_name: customerName.trim(),
+      p_guest_phone: normalizedPhone,
+      p_service_type: service,
+      p_pickup: pickup.trim(),
+      p_destination: destination.trim() || null,
+      p_scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+      p_duration_hours: service === "hourly" ? Number(durationHours) : null,
     });
     setBookingBusy(false);
-    if (error) setNotice(error.message);
-    else {
-      setNotice("Your request has been sent. The VAYO team will review it and add the fare before confirming.");
-      setDestination(""); setScheduledAt(""); setDurationHours("2"); setView("bookings"); await refreshBookings();
+    if (error || !bookingId) {
+      setNotice(error?.message ?? "We couldn't submit your request. Please try again.");
+      return;
     }
+    setNotice("Booking request received! Your reference is #" + String(bookingId).slice(0, 7).toUpperCase() + ". VAYO will contact you on " + normalizedPhone + " after reviewing your request.");
+    setDestination(""); setScheduledAt(""); setDurationHours("2");
   }
 
   async function submitDriverApplication(event: FormEvent<HTMLFormElement>) {
@@ -888,13 +883,13 @@ export default function VayoApp() {
           <div className="nav-account">
             {user ? (
               <>
-                <button className="nav-login" onClick={() => go("bookings")}>My bookings</button>
+                {profile?.role === "admin" ? <button className="nav-login" onClick={() => go("admin")}>Admin desk</button> : profile?.role === "driver" ? <button className="nav-login" onClick={() => go("driver")}>Driver desk</button> : <button className="nav-login" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>}
                 <button className="nav-signup" onClick={signOut}>Sign out</button>
               </>
             ) : (
               <>
                 <button className="nav-login" onClick={() => openAuth("signin")}>Log in</button>
-                <button className="nav-signup" onClick={() => openAuth("signup")}>Sign up</button>
+                <button className="nav-signup" onClick={() => openAuth("signin")}>Driver / Admin login</button>
               </>
             )}
           </div>
@@ -989,7 +984,7 @@ export default function VayoApp() {
               </Link>
               <div className="mobile-nav-actions">
                 {!user ? (
-                  <button className="mobile-signup" onClick={() => openAuth("signup")}>Sign up</button>
+                  <button className="mobile-signup" onClick={() => openAuth("signin")}>Driver / Admin login</button>
                 ) : (
                   <button className="mobile-signup" onClick={() => go("bookings")}>My bookings</button>
                 )}
@@ -1488,11 +1483,11 @@ export default function VayoApp() {
                             <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Received {formatDateTime(b.created_at, "Unknown")}</div>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.[0]?.full_name || "Customer details unavailable"}</div>
-                            {b.customer?.[0]?.phone ? (
-                              <a href={`tel:${b.customer?.[0]?.phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
+                            <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.[0]?.full_name || b.guest_name || "Customer details unavailable"}</div>
+                            {(b.customer?.[0]?.phone || b.guest_phone) ? (
+                              <a href={`tel:${b.customer?.[0]?.phone || b.guest_phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
                                 <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
-                                {b.customer?.[0]?.phone}
+                                {b.customer?.[0]?.phone || b.guest_phone}
                               </a>
                             ) : <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Phone not provided</div>}
                           </td>
