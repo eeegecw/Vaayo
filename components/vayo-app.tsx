@@ -1066,6 +1066,7 @@ export default function VayoApp() {
             </nav>
 
             <div className="mobile-nav-bottom">
+              <button className="mobile-login" onClick={() => go("tracking")}>My bookings</button>
               {!user && <button className="mobile-login" onClick={() => openAuth("signin")}>Already have an account? <strong>Log in</strong></button>}
               {user && <button className="mobile-login" onClick={signOut}>Sign out</button>}
               <span>Your car. Your journey. Our driver.</span>
@@ -1641,7 +1642,7 @@ export default function VayoApp() {
           <nav className="footer-column" aria-label="VAYO portals">
             <h3>YOUR VAYO</h3>
             <button onClick={() => user ? go("bookings") : openAuth("signin")}>My bookings</button>
-            <button onClick={() => go("home")}>Customer portal</button>
+            <button onClick={() => go("tracking")}>My bookings</button>
             <button onClick={() => go("driver")}>Driver portal</button>
             <span className="footer-column-note">Your car. Your journey. Our driver.</span>
           </nav>
