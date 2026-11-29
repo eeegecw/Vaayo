@@ -29,6 +29,7 @@ type PublicStats = { completed_trips: number; registered_drivers: number; custom
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
 type SavedLocation = { id: string; user_id: string; label: string; address: string; created_at: string };
+type PricingSettings = { id: boolean; one_way_base_fare: number; per_km_rate: number; hourly_rate: number; full_day_rate: number; minimum_fare: number; updated_at?: string };
 type AdminAnalytics = { days: number; summary: { total_bookings: number; completed_bookings: number; cancelled_bookings: number; active_bookings: number; unique_customers: number; completed_fare_value: number; average_completed_fare: number }; daily: { day: string; bookings: number; completed: number }[]; services: { service_type: string; bookings: number; completed: number; fare_value: number }[]; drivers: { driver_id: string; driver_name: string; assigned_trips: number; completed_trips: number; fare_value: number }[] };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
@@ -112,6 +113,10 @@ export default function VayoApp() {
   const [scheduledAt, setScheduledAt] = useState("");
   const [durationHours, setDurationHours] = useState("2");
   const [bookingBusy, setBookingBusy] = useState(false);
+  const [pricingSettings, setPricingSettings] = useState<PricingSettings | null>(null);
+  const [pricingDraft, setPricingDraft] = useState({ one_way_base_fare: "0", per_km_rate: "0", hourly_rate: "0", full_day_rate: "0", minimum_fare: "0" });
+  const [pricingBusy, setPricingBusy] = useState(false);
+  const [estimateDistance, setEstimateDistance] = useState("10");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
@@ -373,6 +378,44 @@ export default function VayoApp() {
     });
     setDriverProfileBusy(false);
     setNotice(error ? error.message : "Your driver profile has been updated.");
+  }
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.from("vayo_pricing_settings").select("*").eq("id", true).maybeSingle().then(({ data }) => {
+      if (!data) return;
+      const settings = data as PricingSettings;
+      setPricingSettings(settings);
+      setPricingDraft({ one_way_base_fare: String(settings.one_way_base_fare), per_km_rate: String(settings.per_km_rate), hourly_rate: String(settings.hourly_rate), full_day_rate: String(settings.full_day_rate), minimum_fare: String(settings.minimum_fare) });
+    });
+  }, [supabase]);
+
+  const pricingConfigured = Boolean(pricingSettings && (
+    (pricingSettings.one_way_base_fare > 0 && pricingSettings.per_km_rate > 0) ||
+    pricingSettings.hourly_rate > 0 || pricingSettings.full_day_rate > 0
+  ));
+  const estimatedFare = useMemo(() => {
+    if (!pricingConfigured || !pricingSettings) return null;
+    const distance = Math.max(0, Number(estimateDistance) || 0);
+    const raw = service === "one_way"
+      ? pricingSettings.one_way_base_fare + distance * pricingSettings.per_km_rate
+      : service === "hourly"
+        ? Number(durationHours) * pricingSettings.hourly_rate
+        : pricingSettings.full_day_rate;
+    return Math.max(raw, pricingSettings.minimum_fare);
+  }, [pricingConfigured, pricingSettings, service, estimateDistance, durationHours]);
+
+  async function savePricingSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || profile?.role !== "admin") return;
+    const values = Object.fromEntries(Object.entries(pricingDraft).map(([key, value]) => [key, Number(value)]));
+    if (Object.values(values).some((value) => !Number.isFinite(value) || value < 0)) { setNotice("Enter valid non-negative pricing values."); return; }
+    setPricingBusy(true);
+    const { data, error } = await supabase.from("vayo_pricing_settings").upsert({ id: true, ...values, updated_at: new Date().toISOString() }).select("*").single();
+    setPricingBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setPricingSettings(data as PricingSettings);
+    setNotice("Fare estimator pricing rules updated.");
   }
 
   const refreshSavedLocations = useCallback(async () => {
@@ -1150,6 +1193,14 @@ export default function VayoApp() {
                 </div>
                 {service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                 <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
+                <div className="vayo-estimator">
+                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>Indicative price based on VAYO's configured rates.</p></div><Wallet size={20}/></div>
+                  {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
+                  {service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
+                  {service === "full_day" && <p className="vayo-estimator-detail">Full-day service rate</p>}
+                  <div className="vayo-estimator-total">{estimatedFare !== null ? rupees(estimatedFare) : "Not configured yet"}</div>
+                  <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the VAYO team after reviewing your request." : "VAYO admin needs to configure pricing rates before estimates can be shown."}</small>
+                </div>
                 <div className="form-foot"><span className="form-hint">No fare is charged at this stage. VAYO will share the admin-approved price with you.</span><button className="button button-dark" type="submit" disabled={bookingBusy}>{bookingBusy ? <Loader2 size={15} className="spinner"/> : null} Request a driver <ArrowRight size={14}/></button></div>
               </form>
             </div>
@@ -1298,6 +1349,18 @@ export default function VayoApp() {
               <div className="admin-metric-card"><span className="admin-metric-icon"><Clock3 size={18}/></span><div className="admin-metric-label">Pending applications</div><div className="admin-metric-value">{applications.length}</div><small>Awaiting admin review</small></div>
               <div className="admin-metric-card"><span className="admin-metric-icon"><CarFront size={18}/></span><div className="admin-metric-label">Registered drivers</div><div className="admin-metric-value">{drivers.length}</div><small>Approved driver accounts</small></div>
             </div>
+            <section className="data-panel vayo-pricing-admin">
+              <div className="data-panel-head"><div><h3>Fare estimator pricing</h3><span className="section-sub">Configure the rates used for customer estimates.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> ADMIN ONLY</span></div>
+              <form className="vayo-pricing-form" onSubmit={savePricingSettings}>
+                <div className="field"><label>ONE-WAY BASE FARE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.one_way_base_fare} onChange={(e) => setPricingDraft({...pricingDraft,one_way_base_fare:e.target.value})}/></div>
+                <div className="field"><label>RATE PER KM (₹)</label><input type="number" min="0" step="1" value={pricingDraft.per_km_rate} onChange={(e) => setPricingDraft({...pricingDraft,per_km_rate:e.target.value})}/></div>
+                <div className="field"><label>HOURLY RATE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.hourly_rate} onChange={(e) => setPricingDraft({...pricingDraft,hourly_rate:e.target.value})}/></div>
+                <div className="field"><label>FULL-DAY RATE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.full_day_rate} onChange={(e) => setPricingDraft({...pricingDraft,full_day_rate:e.target.value})}/></div>
+                <div className="field"><label>MINIMUM FARE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.minimum_fare} onChange={(e) => setPricingDraft({...pricingDraft,minimum_fare:e.target.value})}/></div>
+                <button className="button button-dark" type="submit" disabled={pricingBusy}>{pricingBusy ? <Loader2 size={14} className="spinner"/> : <CheckCircle2 size={14}/>} Save pricing rules</button>
+              </form>
+              <p className="vayo-pricing-note">One-way estimate = base fare + entered distance × rate per km. Hourly and full-day estimates use their respective rates. Minimum fare applies to all services. Final admin quote remains authoritative.</p>
+            </section>
             <section className="data-panel vayo-analytics-panel">
               <div className="data-panel-head vayo-analytics-head"><div><h3><BarChart3 size={17}/> Business analytics</h3><span className="admin-panel-caption">Live database reporting · booking creation date</span></div><div className="vayo-analytics-filters">{[{days:7,label:"7D"},{days:30,label:"30D"},{days:90,label:"90D"},{days:365,label:"1Y"}].map((item) => <button key={item.days} className={analyticsDays === item.days ? "active" : ""} onClick={() => setAnalyticsDays(item.days)}>{item.label}</button>)}</div></div>
               {analyticsLoading && !analytics ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading analytics…</p></div> : analyticsError ? <div className="vayo-analytics-error"><AlertCircle size={16}/><span>{analyticsError}</span><button className="small-button" onClick={() => void refreshAdminAnalytics()}>Retry</button></div> : analytics && <>
