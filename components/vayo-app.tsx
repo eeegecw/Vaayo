@@ -16,7 +16,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Role = "customer" | "driver" | "admin";
 type View = "home" | "bookings" | "tracking" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
-type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null; tracking_token: string };
+type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null; tracking_token: string; review_submitted: boolean };
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
 
 type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
@@ -127,7 +127,7 @@ export default function VayoApp() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
   const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
-  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
+  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);\n  const [guestReviewDrafts, setGuestReviewDrafts] = useState<Record<string, { rating: number; text: string }>>({});
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
   const [notice, setNotice] = useState("");
@@ -776,7 +776,29 @@ export default function VayoApp() {
     setAdminBusyId("");
   }
 
-  async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
+
+  async function submitGuestReview(bookingId: string, trackingToken: string) {
+    if (!supabase || !trackingToken) return;
+    const draft = guestReviewDrafts[bookingId] ?? { rating: 5, text: "" };
+    const cleanReview = draft.text.trim();
+    if (cleanReview.length < 8 || cleanReview.length > 600) { setNotice("Please write between 8 and 600 characters."); return; }
+    setAdminBusyId(bookingId);
+    const { error } = await supabase.rpc("submit_guest_booking_review", {
+      p_booking_id: bookingId, p_tracking_token: trackingToken,
+      p_rating: draft.rating, p_review_text: cleanReview,
+    });
+    if (error) setNotice(error.message);
+    else {
+      setNotice("Thank you! Your trip review has been submitted.");
+      setGuestReviewDrafts((current) => ({ ...current, [bookingId]: { rating: 5, text: "" } }));
+      const { data, error: refreshError } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens });
+      if (!refreshError) setGuestBookings((data ?? []) as GuestBookingProgress[]);
+      const { data: reviews } = await supabase.from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6);
+      if (reviews) setCustomerReviews(reviews as CustomerReview[]);
+    }
+    setAdminBusyId("");
+  }
+\n  async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
     if (!supabase) return;
     setAdminBusyId(bookingId);
     const { error } = await supabase.rpc("driver_update_booking_status", {
@@ -1363,6 +1385,13 @@ export default function VayoApp() {
                   <div className="vayo-guest-booking-meta"><div><small>FARE</small><strong>{b.quoted_fare !== null ? rupees(Number(b.quoted_fare)) : "Awaiting quote"}</strong></div>{b.driver_name && <div><small>DRIVER</small><strong>{b.driver_name}</strong>{b.driver_phone && <a href={`tel:${b.driver_phone}`}>{b.driver_phone}</a>}</div>}</div>
                   {b.status === "quoted" && b.quoted_fare !== null && <div className="vayo-guest-quote-actions"><p>VAYO has shared a fare quote. Would you like to accept it?</p><div><button className="button button-dark" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,true)}>{adminBusyId === b.id ? "Please wait…" : "Accept quote"}</button><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,false)}>Decline quote</button></div></div>}
                   {b.status === "confirmed" && <p className="vayo-guest-confirmed-note">Your quote is accepted. VAYO is arranging the driver.</p>}
+                  {b.status === "completed" && !b.review_submitted && <form className="vayo-guest-review" onSubmit={(event) => { event.preventDefault(); void submitGuestReview(b.id,b.tracking_token); }}>
+                    <div><strong>Your trip is complete — how was your experience?</strong><span>Share a rating and feedback. No account needed.</span></div>
+                    <label>YOUR RATING<select value={(guestReviewDrafts[b.id]?.rating ?? 5)} onChange={(event) => setGuestReviewDrafts((current) => ({ ...current, [b.id]: { rating: Number(event.target.value), text: current[b.id]?.text ?? "" } }))}><option value={5}>★★★★★ — Excellent</option><option value={4}>★★★★☆ — Very good</option><option value={3}>★★★☆☆ — Good</option><option value={2}>★★☆☆☆ — Fair</option><option value={1}>★☆☆☆☆ — Poor</option></select></label>
+                    <label>YOUR FEEDBACK<textarea minLength={8} maxLength={600} rows={3} required placeholder="Tell us how your journey went…" value={guestReviewDrafts[b.id]?.text ?? ""} onChange={(event) => setGuestReviewDrafts((current) => ({ ...current, [b.id]: { rating: current[b.id]?.rating ?? 5, text: event.target.value } }))}/></label>
+                    <button className="button button-dark" type="submit" disabled={adminBusyId === b.id}>{adminBusyId === b.id ? "Submitting…" : "Submit review"}</button>
+                  </form>}
+                  {b.status === "completed" && b.review_submitted && <p className="vayo-guest-confirmed-note">Thank you — your review has been received.</p>}
                 </article>;
               })}
             </div>}
