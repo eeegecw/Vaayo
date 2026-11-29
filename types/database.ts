@@ -236,9 +236,10 @@ export type Database = {
         Args: { p_guest_name: string; p_guest_phone: string; p_service_type: string; p_pickup: string; p_destination?: string | null; p_scheduled_at?: string | null; p_duration_hours?: number | null; p_tracking_token: string }
         Returns: string
       }
+      respond_to_guest_booking_quote: { Args: { p_booking_id: string; p_tracking_token: string; p_accept: boolean }; Returns: undefined }
       get_guest_booking_progress: {
         Args: { p_tracking_tokens: string[] }
-        Returns: { id: string; service_type: string; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null }[]
+        Returns: { id: string; service_type: string; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null; tracking_token: string }[]
       }
       admin_update_support_request: {
         Args: { p_request_id: string; p_status: string; p_admin_note?: string | null }
