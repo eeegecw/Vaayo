@@ -33,9 +33,9 @@ type PricingSettings = { id: boolean; one_way_base_fare: number; per_km_rate: nu
 type AdminAnalytics = { days: number; summary: { total_bookings: number; completed_bookings: number; cancelled_bookings: number; active_bookings: number; unique_customers: number; completed_fare_value: number; average_completed_fare: number }; daily: { day: string; bookings: number; completed: number }[]; services: { service_type: string; bookings: number; completed: number; fare_value: number }[]; drivers: { driver_id: string; driver_name: string; assigned_trips: number; completed_trips: number; fare_value: number }[] };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
-  { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
+  { id: "one_way", title: "Per km", description: "Driver service charged by distance at ₹10 per km." },
   { id: "hourly", title: "Hourly", description: "Keep a driver with you for as long as you need." },
-  { id: "full_day", title: "Full-day", description: "A dedicated driver for your day out." },
+  { id: "full_day", title: "Per day", description: "A dedicated driver at ₹2,000 per day." },
 ];
 
 const prettyStatus = (status: string) => status.replaceAll("_", " ");
@@ -112,6 +112,7 @@ export default function VayoApp() {
   const [destination, setDestination] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [durationHours, setDurationHours] = useState("2");
+  const [durationDays, setDurationDays] = useState("1");
   const [bookingBusy, setBookingBusy] = useState(false);
   const [pricingSettings, setPricingSettings] = useState<PricingSettings | null>(null);
   const [pricingDraft, setPricingDraft] = useState({ one_way_base_fare: "0", per_km_rate: "10", hourly_rate: "0", full_day_rate: "0", minimum_fare: "0" });
@@ -404,7 +405,7 @@ export default function VayoApp() {
         ? Number(durationHours) * pricingSettings.hourly_rate
         : pricingSettings.full_day_rate;
     return Math.max(raw, pricingSettings.minimum_fare);
-  }, [pricingConfigured, pricingSettings, service, estimateDistance, durationHours]);
+  }, [pricingConfigured, pricingSettings, service, estimateDistance, durationHours, durationDays]);
 
   async function savePricingSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -611,7 +612,7 @@ export default function VayoApp() {
       customer_id: user.id, service_type: service, pickup: pickup.trim(),
       destination: destination.trim() || null,
       scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
-      duration_hours: service === "hourly" ? Number(durationHours) : null,
+      duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
       status: "requested",
     });
     setBookingBusy(false);
@@ -861,7 +862,7 @@ export default function VayoApp() {
                   <div className="nav-mega-content">
                     <span className="nav-mega-label">CHOOSE A SERVICE</span>
                     <div className="nav-mega-service-list">
-                      {services.map((item, index) => (
+                      {services.filter((item) => item.id !== "hourly").map((item, index) => (
                         <button className="nav-mega-item" key={item.id} onClick={() => goToHomeSection("services")}>
                           <span className="nav-mega-index">0{index + 1}</span>
                           <span className="nav-mega-item-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
@@ -946,7 +947,7 @@ export default function VayoApp() {
                 </button>
                 {mobileExpanded === "services" && (
                   <div className="mobile-nav-submenu">
-                    {services.map((item) => (
+                    {services.filter((item) => item.id !== "hourly").map((item) => (
                       <button key={item.id} onClick={() => goToHomeSection("services")}><strong>{item.title}</strong><small>{item.description}</small></button>
                     ))}
                   </div>
@@ -1159,7 +1160,7 @@ export default function VayoApp() {
               </div>
             </div>
             <div className="service-grid">
-              {services.map((item, index) => <button key={item.id} className="service-card" onClick={() => { setService(item.id); document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth" }); }} style={{ textAlign: "left" }}>
+              {services.filter((item) => item.id !== "hourly").map((item, index) => <button key={item.id} className="service-card" onClick={() => { setService(item.id); document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth" }); }} style={{ textAlign: "left" }}>
                 <span className="service-number">0{index + 1} / 03</span>
                 <h3>{item.title}</h3>
                 <p>{item.id === "one_way" ? "A driver for one trip from your pickup point to your destination." : item.id === "hourly" ? "Keep a driver with you for the number of hours you need." : "Book a driver for the day, for errands, visits or a longer outing."}</p>
@@ -1179,7 +1180,7 @@ export default function VayoApp() {
               <form className="booking-form" onSubmit={submitBooking}>
                 <h3 className="form-title">Where do you need a driver?</h3><p className="form-sub">This request is for a driver to take your own car.</p>
                 <div className="service-options">
-                  {services.map((item, index) => <button type="button" key={item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
+                  {services.filter((item) => item.id !== "hourly").map((item, index) => <button type="button" key={item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
                     {index === 0 ? <Navigation size={16}/> : index === 1 ? <Clock3 size={16}/> : <CalendarClock size={16}/>}<strong>{item.title}</strong>
                   </button>)}
                 </div>
@@ -1192,13 +1193,13 @@ export default function VayoApp() {
 <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
                   <div className="field"><label htmlFor="destination">DESTINATION {service !== "one_way" && "(OPTIONAL)"}</label><input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Where are you headed?" required={service === "one_way"}/></div>
                 </div>
-                {service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
+                {service === "full_day" && <div className="field"><label htmlFor="duration-days">HOW MANY DAYS?</label><select id="duration-days" value={durationDays} onChange={(e) => setDurationDays(e.target.value)}>{Array.from({ length: 30 }, (_, i) => i + 1).map((days) => <option key={days} value={String(days)}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>}{service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                 <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
                 <div className="vayo-estimator">
                   <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>₹10/km with a 20 km minimum. Fuel costs are excluded.</p></div><Wallet size={20}/></div>
                   {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="0.1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
                   {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × ₹10/km. Minimum charge: ₹200. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
-                  {service === "full_day" && <p className="vayo-estimator-detail">Full-day service rate</p>}
+                  {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × ₹2,000/day. Fuel costs excluded.</p>}
                   <div className="vayo-estimator-total">{estimatedFare !== null ? rupees(estimatedFare) : "Not configured yet"}</div>
                   <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the VAYO team after reviewing your request." : "VAYO admin needs to configure pricing rates before estimates can be shown."}</small>
                 </div>
@@ -1260,7 +1261,7 @@ export default function VayoApp() {
             </article>)}</div>}
           </section>
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
-            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
+            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? (b.service_type === "full_day" ? ` · ${b.duration_hours / 24} day(s)` : ` · ${b.duration_hours}h`) : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
           </div>
           <section className="data-panel vayo-saved-panel">
             <div className="data-panel-head"><div><h3>Saved locations</h3><span className="section-sub">Keep Home, Work and favourite places ready for your next booking.</span></div><span className="vayo-review-verified"><Bookmark size={13}/> PRIVATE TO YOU</span></div>
@@ -1360,7 +1361,7 @@ export default function VayoApp() {
                 <div className="field"><label>MINIMUM FARE (₹)</label><input type="number" min="0" step="1" value={pricingDraft.minimum_fare} onChange={(e) => setPricingDraft({...pricingDraft,minimum_fare:e.target.value})}/></div>
                 <button className="button button-dark" type="submit" disabled={pricingBusy}>{pricingBusy ? <Loader2 size={14} className="spinner"/> : <CheckCircle2 size={14}/>} Save pricing rules</button>
               </form>
-              <p className="vayo-pricing-note">One-way fare = ₹10 × billable distance, with a 20 km minimum (₹200). Petrol and diesel costs are excluded and are not added separately. Hourly/full-day rates remain separate. Final admin quote remains authoritative.</p>
+              <p className="vayo-pricing-note">Per-km fare = ₹10/km with a 20 km minimum (₹200). Per-day fare = ₹2,000/day. Petrol and diesel costs are excluded and are not added separately. Final admin quote remains authoritative.</p>
             </section>
             <section className="data-panel vayo-analytics-panel">
               <div className="data-panel-head vayo-analytics-head"><div><h3><BarChart3 size={17}/> Business analytics</h3><span className="admin-panel-caption">Live database reporting · booking creation date</span></div><div className="vayo-analytics-filters">{[{days:7,label:"7D"},{days:30,label:"30D"},{days:90,label:"90D"},{days:365,label:"1Y"}].map((item) => <button key={item.days} className={analyticsDays === item.days ? "active" : ""} onClick={() => setAnalyticsDays(item.days)}>{item.label}</button>)}</div></div>
@@ -1450,7 +1451,7 @@ export default function VayoApp() {
                           <td>
                             {b.service_type === "hourly"
                               ? (b.duration_hours ? `${b.duration_hours} hour${b.duration_hours === 1 ? "" : "s"}` : "Not specified")
-                              : b.service_type === "full_day" ? "Full day" : "Single journey"}
+                              : b.service_type === "full_day" ? `${b.duration_hours ? b.duration_hours / 24 : 1} day(s)` : "Single journey"}
                           </td>
                           <td><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></td>
                           <td>
