@@ -96,6 +96,11 @@ a { color: inherit; text-decoration: none; }
 .help-icon-dark { background: #11120f; }
 .help-icon-accent { background: #9b8055; }
 .help-card-copy { min-width: 0; }
+.help-contact-card { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #e8e2d8; border-radius: 10px; background: #faf8f4; color: #171914; text-decoration: none; transition: border-color .2s, background .2s; }
+.help-contact-card:hover { border-color: #b99a68; background: #f6f0e6; }
+.help-contact-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #11120f; color: #fff; }
+.help-contact-card small { display: block; margin-bottom: 2px; color: #85867e; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.help-contact-card strong { display: block; color: #171914; font-size: 13px; letter-spacing: .02em; }
 .help-card-label { display: block; margin-bottom: 5px; color: #85867e; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
 .help-card h3 { margin: 0 0 5px; color: #171914; font: 750 18px 'Manrope',sans-serif; }
 .help-card p { margin: 0 0 11px; color: #777a83; font-size: 12px; line-height: 1.55; }
