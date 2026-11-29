@@ -5704,3 +5704,13 @@ td { color: #38303d; }
 .vayo-guest-quote-actions button:disabled{opacity:.55;cursor:wait}
 .vayo-guest-confirmed-note{margin:0;padding:12px 14px;border-radius:12px;background:rgba(65,145,105,.1);color:#286747;font-size:13px;font-weight:600}
 @media(max-width:520px){.vayo-guest-quote-actions>div{display:grid}.vayo-guest-quote-actions button{width:100%}}
+
+.vayo-guest-review{margin-top:18px;padding:18px;border:1px solid #e7e1d4;border-radius:12px;background:#fbfaf6;display:grid;gap:12px}
+.vayo-guest-review>div{display:grid;gap:5px}
+.vayo-guest-review>div strong{font-size:14px;color:var(--ink)}
+.vayo-guest-review>div span{font-size:11px;color:var(--muted)}
+.vayo-guest-review label{display:grid;gap:7px;color:#77786e;font-size:9px;font-weight:800;letter-spacing:.12em}
+.vayo-guest-review select,.vayo-guest-review textarea{width:100%;padding:12px;border:1px solid #e5e2d9;border-radius:8px;background:#fffefa;color:var(--ink);font:13px 'DM Sans',sans-serif;letter-spacing:normal}
+.vayo-guest-review textarea{resize:vertical;line-height:1.55}
+.vayo-guest-review .button{justify-self:start}
+@media(max-width:600px){.vayo-guest-review{padding:14px}.vayo-guest-review .button{width:100%}}
