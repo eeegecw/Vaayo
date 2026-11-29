@@ -25,7 +25,8 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
-type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };\ntype SupportRequest = Tables<"support_requests">;
+type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
+type SupportRequest = Tables<"support_requests">;
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -126,7 +127,15 @@ export default function VayoApp() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [reviewBookingId, setReviewBookingId] = useState("");
-  const [reviewBusy, setReviewBusy] = useState(false);\n  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>([]);\n  const [supportType, setSupportType] = useState<"support" | "issue" | "cancellation">("support");\n  const [supportBookingId, setSupportBookingId] = useState("");\n  const [supportSubject, setSupportSubject] = useState("");\n  const [supportMessage, setSupportMessage] = useState("");\n  const [supportReason, setSupportReason] = useState("");\n  const [supportBusy, setSupportBusy] = useState(false);\n  const [supportNotes, setSupportNotes] = useState<Record<string, string>>({});
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>([]);
+  const [supportType, setSupportType] = useState<"support" | "issue" | "cancellation">("support");
+  const [supportBookingId, setSupportBookingId] = useState("");
+  const [supportSubject, setSupportSubject] = useState("");
+  const [supportMessage, setSupportMessage] = useState("");
+  const [supportReason, setSupportReason] = useState("");
+  const [supportBusy, setSupportBusy] = useState(false);
+  const [supportNotes, setSupportNotes] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!menuOpen && !desktopMenuOpen) return;
@@ -366,9 +375,11 @@ export default function VayoApp() {
     const [{ data: appData }, { data: driverData }, { data: supportData }] = await Promise.all([
       supabase.from("driver_applications").select("id,user_id,full_name,license_number,status,created_at").eq("status", "pending").order("created_at"),
       supabase.from("profiles").select("id,full_name,phone").eq("role", "driver").order("full_name"),
+      supabase.from("support_requests").select("id,customer_id,booking_id,request_type,subject,message,reason,status,admin_note,created_at,updated_at").order("created_at", { ascending: false }).limit(100),
     ]);
     setApplications((appData ?? []) as DriverApplication[]);
     setDrivers((driverData ?? []) as DriverProfile[]);
+    setSupportRequests((supportData ?? []) as SupportRequest[]);
   }, [supabase, profile?.role]);
 
   useEffect(() => {
