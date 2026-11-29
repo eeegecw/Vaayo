@@ -937,9 +937,9 @@ export default function VayoApp() {
                           <td>
                             <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.[0]?.full_name || "Customer details unavailable"}</div>
                             {b.customer?.[0]?.phone ? (
-                              <a href={`tel:${b.customer.phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
+                              <a href={`tel:${b.customer?.[0]?.phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
                                 <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
-                                {b.customer.phone}
+                                {b.customer?.[0]?.phone}
                               </a>
                             ) : <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Phone not provided</div>}
                           </td>
@@ -971,9 +971,9 @@ export default function VayoApp() {
                               <>
                                 <div style={{ fontWeight: 700 }}>{b.assigned_driver?.[0]?.full_name || "Assigned"}</div>
                                 {b.assigned_driver?.[0]?.phone ? (
-                                  <a href={`tel:${b.assigned_driver.phone}`} style={{ display: "inline-block", marginTop: 4, color: "var(--muted)", textDecoration: "none" }}>
+                                  <a href={`tel:${b.assigned_driver?.[0]?.phone}`} style={{ display: "inline-block", marginTop: 4, color: "var(--muted)", textDecoration: "none" }}>
                                     <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
-                                    {b.assigned_driver.phone}
+                                    {b.assigned_driver?.[0]?.phone}
                                   </a>
                                 ) : null}
                               </>
