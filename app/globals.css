@@ -5696,3 +5696,11 @@ td { color: #38303d; }
 .vayo-progress-step.done span{background:#6f4c91;color:white;border-color:#6f4c91}
 .vayo-progress-step small{font-size:10px;line-height:1.35}
 @media(max-width:640px){.vayo-guest-booking{padding:15px}.vayo-guest-booking-head{flex-direction:column}.vayo-guest-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.vayo-guest-booking-meta{gap:20px}}
+
+
+.vayo-guest-quote-actions{border:1px solid #d9cbe8;background:rgba(126,91,160,.07);border-radius:14px;padding:15px;display:grid;gap:12px}
+.vayo-guest-quote-actions p{margin:0;font-size:14px;font-weight:600}
+.vayo-guest-quote-actions>div{display:flex;gap:10px;flex-wrap:wrap}
+.vayo-guest-quote-actions button:disabled{opacity:.55;cursor:wait}
+.vayo-guest-confirmed-note{margin:0;padding:12px 14px;border-radius:12px;background:rgba(65,145,105,.1);color:#286747;font-size:13px;font-weight:600}
+@media(max-width:520px){.vayo-guest-quote-actions>div{display:grid}.vayo-guest-quote-actions button{width:100%}}
