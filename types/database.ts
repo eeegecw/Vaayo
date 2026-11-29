@@ -176,6 +176,10 @@ export type Database = {
         Row: { id: string; booking_id: string; rating: number; review_text: string; created_at: string }
         Relationships: []
       }
+      vayo_driver_directory: {
+        Row: { user_id: string; full_name: string | null; phone: string | null; photo_url: string | null; experience_years: number; bio: string | null; rating: number; review_count: number; verified: boolean }
+        Relationships: []
+      }
     }
     Functions: {
       get_admin_analytics: { Args: { p_days?: number }; Returns: Json }
