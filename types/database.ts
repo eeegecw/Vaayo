@@ -228,6 +228,10 @@ export type Database = {
         Args: { p_full_name: string; p_phone: string }
         Returns: undefined
       }
+      create_guest_booking: {
+        Args: { p_guest_name: string; p_guest_phone: string; p_service_type: string; p_pickup: string; p_destination?: string | null; p_scheduled_at?: string | null; p_duration_hours?: number | null }
+        Returns: string
+      }
       admin_update_support_request: {
         Args: { p_request_id: string; p_status: string; p_admin_note?: string | null }
         Returns: undefined
