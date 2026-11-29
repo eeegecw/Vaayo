@@ -15,6 +15,9 @@ export const metadata: Metadata = {
     "Book a professional driver for your own car in Mananthavady and nearby Wayanad. Choose one-way, hourly or full-day driver bookings with VAYO.",
   applicationName: "VAYO",
   alternates: { canonical: "/" },
+  verification: {
+    google: "81s0LAohPzqKh8mj64nZfTwuRmxJXDFo5K43j-7RwUc",
+  },
   keywords: [
     "VAYO",
     "driver booking Mananthavady",
@@ -30,7 +33,7 @@ export const metadata: Metadata = {
     siteName: "VAYO",
     title: "VAYO | Book a Driver in Mananthavady & Wayanad",
     description:
-      "Book a professional driver for your own car in Mananthavady and nearby Wayanad. One-way, hourly and full-day bookings.",
+      "Book a professional driver for your own car in Mananthavady and nearby Wayanad. One-way, hourly and full-day driver bookings.",
     locale: "en_IN",
   },
   twitter: {
