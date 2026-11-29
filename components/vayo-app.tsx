@@ -25,6 +25,7 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
+type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -120,6 +121,11 @@ export default function VayoApp() {
   const [assignDrafts, setAssignDrafts] = useState<Record<string, string>>({});
   const [adminBusyId, setAdminBusyId] = useState("");
   const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
+  const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewBookingId, setReviewBookingId] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
 
   useEffect(() => {
     if (!menuOpen && !desktopMenuOpen) return;
@@ -225,6 +231,26 @@ export default function VayoApp() {
     // Keep the public home page as the default on load and token refresh.
     // Users open Driver desk or Admin explicitly from the navigation.
   }, [supabase]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    (supabase as any).from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6)
+      .then(({ data, error }: { data: CustomerReview[] | null; error: unknown }) => { if (active && !error) setCustomerReviews(data ?? []); });
+    return () => { active = false; };
+  }, [supabase]);
+
+  async function submitCustomerReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user || !reviewBookingId) return;
+    const cleanReview = reviewText.trim();
+    if (cleanReview.length < 8 || cleanReview.length > 600) { setNotice("Please write between 8 and 600 characters."); return; }
+    setReviewBusy(true);
+    const { error } = await (supabase as any).from("customer_reviews").insert({ booking_id: reviewBookingId, customer_id: user.id, rating: reviewRating, review_text: cleanReview });
+    setReviewBusy(false);
+    if (error) setNotice(error.code === "23505" ? "You have already reviewed this completed trip." : error.message);
+    else { setNotice("Thank you! Your verified trip review is now visible on VAYO."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await (supabase as any).from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -860,6 +886,18 @@ export default function VayoApp() {
             <span className="vayo-stats-footnote">LIVE COUNTS · SOURCED FROM VAYO BOOKINGS &amp; PROFILES</span>
           </section>
 
+          <section className="vayo-reviews-section" aria-label="Verified customer reviews">
+            <div className="vayo-reviews-heading">
+              <span className="eyebrow">REAL TRIPS. REAL WORDS.</span>
+              <h2>Good journeys are worth sharing.</h2>
+              <p>Feedback from customers who completed a VAYO booking.</p>
+            </div>
+            {customerReviews.length ? <div className="vayo-reviews-grid">{customerReviews.map((review) => <article className="vayo-review-card" key={review.id}>
+              <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
+              <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>VAYO customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
+            </article>)}</div> : <div className="vayo-reviews-empty"><ShieldCheck size={19}/><span>Verified reviews will appear here after customers share feedback on completed trips.</span></div>}
+          </section>
+
           <section className="pricing-section" id="charges">
             <div className="pricing-heading">
               <div className="eyebrow">Before you book</div>
@@ -985,6 +1023,18 @@ export default function VayoApp() {
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
             {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && profile?.role === "customer" ? <div className="inline-control"><button className="small-button" onClick={() => void respondToQuote(b.id, true)}>Accept</button><button className="small-button" style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}</td></tr>)}</tbody></table></div>}
           </div>
+          {myBookings.some((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)) && (
+            <div className="data-panel vayo-review-form-panel">
+              <div className="data-panel-head"><h3>Share your VAYO experience</h3><span className="vayo-review-verified"><ShieldCheck size={13}/> COMPLETED TRIP ONLY</span></div>
+              <p className="section-sub">Your review is linked to a completed booking, so visitors can trust it came from a real VAYO customer.</p>
+              <form className="vayo-review-form" onSubmit={submitCustomerReview}>
+                <div className="field"><label htmlFor="review-booking">SELECT COMPLETED TRIP</label><select id="review-booking" value={reviewBookingId} onChange={(e) => setReviewBookingId(e.target.value)} required><option value="">Choose a trip</option>{myBookings.filter((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)).map((b) => <option key={b.id} value={b.id}>{b.pickup} → {b.destination || "Flexible"} · #{b.id.slice(0, 7).toUpperCase()}</option>)}</select></div>
+                <div className="field"><label htmlFor="review-rating">YOUR RATING</label><select id="review-rating" value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))}><option value={5}>★★★★★ — Excellent</option><option value={4}>★★★★☆ — Very good</option><option value={3}>★★★☆☆ — Good</option><option value={2}>★★☆☆☆ — Fair</option><option value={1}>★☆☆☆☆ — Poor</option></select></div>
+                <div className="field"><label htmlFor="review-message">YOUR FEEDBACK</label><textarea id="review-message" value={reviewText} onChange={(e) => setReviewText(e.target.value)} minLength={8} maxLength={600} rows={4} placeholder="Tell us how your journey went…" required /></div>
+                <button className="button button-dark" type="submit" disabled={reviewBusy || !reviewBookingId}>{reviewBusy ? <Loader2 size={14} className="spinner"/> : null} Submit verified review <ArrowRight size={14}/></button>
+              </form>
+            </div>
+          )}
         </main>
       )}
 
