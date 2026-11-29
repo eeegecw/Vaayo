@@ -235,7 +235,7 @@ export default function VayoApp() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    (supabase as any).from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6)
+    supabase.from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6)
       .then(({ data, error }: { data: CustomerReview[] | null; error: unknown }) => { if (active && !error) setCustomerReviews(data ?? []); });
     return () => { active = false; };
   }, [supabase]);
@@ -246,7 +246,7 @@ export default function VayoApp() {
     const cleanReview = reviewText.trim();
     if (cleanReview.length < 8 || cleanReview.length > 600) { setNotice("Please write between 8 and 600 characters."); return; }
     setReviewBusy(true);
-    const { error } = await (supabase as any).from("customer_reviews").insert({ booking_id: reviewBookingId, customer_id: user.id, rating: reviewRating, review_text: cleanReview });
+    const { error } = await supabase.from("customer_reviews").insert({ booking_id: reviewBookingId, customer_id: user.id, rating: reviewRating, review_text: cleanReview });
     setReviewBusy(false);
     if (error) setNotice(error.code === "23505" ? "You have already reviewed this completed trip." : error.message);
     else { setNotice("Thank you! Your verified trip review is now visible on VAYO."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await (supabase as any).from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
