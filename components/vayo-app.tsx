@@ -25,7 +25,7 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
-type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
+type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };\ntype SupportRequest = Tables<"support_requests">;
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -126,7 +126,7 @@ export default function VayoApp() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [reviewBookingId, setReviewBookingId] = useState("");
-  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewBusy, setReviewBusy] = useState(false);\n  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>([]);\n  const [supportType, setSupportType] = useState<"support" | "issue" | "cancellation">("support");\n  const [supportBookingId, setSupportBookingId] = useState("");\n  const [supportSubject, setSupportSubject] = useState("");\n  const [supportMessage, setSupportMessage] = useState("");\n  const [supportReason, setSupportReason] = useState("");\n  const [supportBusy, setSupportBusy] = useState(false);\n  const [supportNotes, setSupportNotes] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!menuOpen && !desktopMenuOpen) return;
@@ -241,6 +241,39 @@ export default function VayoApp() {
     return () => { active = false; };
   }, [supabase]);
 
+  async function submitSupportRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    if (supportType === "cancellation" && !supportBookingId) { setNotice("Select the booking you want to cancel."); return; }
+    setSupportBusy(true);
+    const { error } = await supabase.from("support_requests").insert({
+      customer_id: user.id,
+      booking_id: supportBookingId || null,
+      request_type: supportType,
+      subject: supportSubject.trim(),
+      message: supportMessage.trim(),
+      reason: supportType === "cancellation" ? supportReason : null,
+    });
+    setSupportBusy(false);
+    if (error) setNotice(error.message);
+    else {
+      setNotice(supportType === "cancellation" ? "Cancellation request sent. Your booking remains active until VAYO reviews it." : "Your support request has been sent to VAYO.");
+      setSupportType("support"); setSupportBookingId(""); setSupportSubject(""); setSupportMessage(""); setSupportReason("");
+      await refreshSupportRequests();
+    }
+  }
+
+  async function updateSupportRequest(requestId: string, status: "open" | "in_review" | "resolved" | "rejected") {
+    if (!supabase || profile?.role !== "admin") return;
+    setAdminBusyId(requestId);
+    const { error } = await supabase.rpc("admin_update_support_request", {
+      p_request_id: requestId, p_status: status, p_admin_note: supportNotes[requestId] ?? null,
+    });
+    setAdminBusyId("");
+    if (error) setNotice(error.message);
+    else { setNotice(status === "resolved" ? "Support request resolved." : "Support request updated."); await Promise.all([refreshSupportRequests(), refreshBookings()]); }
+  }
+
   async function submitCustomerReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !user || !reviewBookingId) return;
@@ -319,9 +352,18 @@ export default function VayoApp() {
     setApplication((data as DriverApplication | null) ?? null);
   }, [supabase, user]);
 
+  const refreshSupportRequests = useCallback(async () => {
+    if (!supabase || !user) return;
+    const { data, error } = await supabase.from("support_requests")
+      .select("id,customer_id,booking_id,request_type,subject,message,reason,status,admin_note,created_at,updated_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) setNotice(error.message);
+    else setSupportRequests((data ?? []) as SupportRequest[]);
+  }, [supabase, user]);
+
   const refreshAdminData = useCallback(async () => {
     if (!supabase || profile?.role !== "admin") return;
-    const [{ data: appData }, { data: driverData }] = await Promise.all([
+    const [{ data: appData }, { data: driverData }, { data: supportData }] = await Promise.all([
       supabase.from("driver_applications").select("id,user_id,full_name,license_number,status,created_at").eq("status", "pending").order("created_at"),
       supabase.from("profiles").select("id,full_name,phone").eq("role", "driver").order("full_name"),
     ]);
@@ -334,7 +376,7 @@ export default function VayoApp() {
     void refreshBookings();
     if (profile?.role === "customer") void refreshDriverData();
     if (profile?.role === "admin") void refreshAdminData();
-  }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData]);
+  }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData, refreshSupportRequests]);
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1059,7 +1101,20 @@ export default function VayoApp() {
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
             {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}</td></tr>)}</tbody></table></div>}
           </div>
-          {myBookings.some((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)) && (
+          <section className="data-panel vayo-support-panel">
+            <div className="data-panel-head"><div><h3>Need help with a booking?</h3><span className="section-sub">Contact VAYO support or request a cancellation.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> PRIVATE SUPPORT</span></div>
+            <form className="vayo-support-form" onSubmit={submitSupportRequest}>
+              <div className="field"><label htmlFor="support-type">WHAT DO YOU NEED?</label><select id="support-type" value={supportType} onChange={(e) => { const value = e.target.value as "support" | "issue" | "cancellation"; setSupportType(value); setSupportReason(""); }}><option value="support">General support</option><option value="issue">Report a booking issue</option><option value="cancellation">Request cancellation</option></select></div>
+              <div className="field"><label htmlFor="support-booking">RELATED BOOKING {supportType === "cancellation" ? "(REQUIRED)" : "(OPTIONAL)"}</label><select id="support-booking" value={supportBookingId} onChange={(e) => setSupportBookingId(e.target.value)} required={supportType === "cancellation"}><option value="">Select a booking</option>{myBookings.filter((b) => supportType !== "cancellation" || ["requested","quoted","confirmed","assigned"].includes(b.status)).map((b) => <option key={b.id} value={b.id}>#{b.id.slice(0,7).toUpperCase()} · {b.pickup} → {b.destination || "Flexible"}</option>)}</select></div>
+              {supportType === "cancellation" && <div className="field"><label htmlFor="support-reason">CANCELLATION REASON</label><select id="support-reason" value={supportReason} onChange={(e) => setSupportReason(e.target.value)} required><option value="">Choose a reason</option><option>Change of plans</option><option>Booked by mistake</option><option>Fare or payment concern</option><option>Driver or scheduling issue</option><option>Other</option></select></div>}
+              <div className="field"><label htmlFor="support-subject">SUBJECT</label><input id="support-subject" value={supportSubject} onChange={(e) => setSupportSubject(e.target.value)} minLength={4} maxLength={120} placeholder={supportType === "cancellation" ? "Cancellation request" : "Briefly describe the issue"} required /></div>
+              <div className="field support-message-field"><label htmlFor="support-message">MESSAGE</label><textarea id="support-message" value={supportMessage} onChange={(e) => setSupportMessage(e.target.value)} minLength={8} maxLength={1200} rows={4} placeholder="Tell our team how we can help…" required /></div>
+              <button className="button button-dark" type="submit" disabled={supportBusy}>{supportBusy ? <Loader2 size={14} className="spinner"/> : <MessageCircle size={14}/>} {supportType === "cancellation" ? "Send cancellation request" : "Send support request"} <ArrowRight size={14}/></button>
+            </form>
+            <div className="vayo-support-history"><h4>Your support requests</h4>{supportRequests.filter((r) => r.customer_id === user?.id).length === 0 ? <p>No support requests yet.</p> : supportRequests.filter((r) => r.customer_id === user?.id).map((r) => <article className="vayo-support-item" key={r.id}><div><strong>{r.subject}</strong><span>{r.request_type.replaceAll("_"," ")} · {formatDateTime(r.created_at,"Recently submitted")}</span></div><span className={`status ${r.status}`}>{prettyStatus(r.status)}</span>{r.admin_note && <p className="vayo-support-admin-note">VAYO: {r.admin_note}</p>}</article>)}</div>
+            <p className="vayo-support-footnote">Cancellation requests are reviewed by the VAYO team. A booking is not cancelled until your request is approved.</p>
+          </section>
+                    {myBookings.some((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)) && (
             <div className="data-panel vayo-review-form-panel">
               <div className="data-panel-head"><h3>Share your VAYO experience</h3><span className="vayo-review-verified"><ShieldCheck size={13}/> COMPLETED TRIP ONLY</span></div>
               <p className="section-sub">Your review is linked to a completed booking, so visitors can trust it came from a real VAYO customer.</p>
@@ -1212,6 +1267,15 @@ export default function VayoApp() {
                   </table>
                 </div>
               )}
+            </div>
+            <div className="data-panel vayo-admin-support-panel" style={{ marginBottom: 22 }}>
+              <div className="data-panel-head"><div><h3>Customer support & cancellation requests</h3><span className="section-sub">{supportRequests.filter((r) => r.status === "open" || r.status === "in_review").length} open requests</span></div></div>
+              {supportRequests.length === 0 ? <div className="empty-state">No customer support requests yet.</div> : <div className="vayo-admin-support-list">{supportRequests.map((r) => <article className="vayo-admin-support-item" key={r.id}>
+                <div className="vayo-admin-support-top"><div><span className="vayo-support-type">{r.request_type.replaceAll("_"," ")}</span><strong>{r.subject}</strong><small>{formatDateTime(r.created_at,"Recently submitted")} · Booking {r.booking_id ? `#${r.booking_id.slice(0,7).toUpperCase()}` : "—"}</small></div><span className={`status ${r.status}`}>{prettyStatus(r.status)}</span></div>
+                {r.reason && <p><b>Reason:</b> {r.reason}</p>}<p>{r.message}</p>
+                <textarea aria-label={`Admin response for ${r.subject}`} rows={2} maxLength={600} placeholder="Add a response or internal note…" value={supportNotes[r.id] ?? r.admin_note ?? ""} onChange={(e) => setSupportNotes((current) => ({ ...current, [r.id]: e.target.value }))}/>
+                <div className="inline-control"><button className="small-button" disabled={adminBusyId === r.id} onClick={() => void updateSupportRequest(r.id,"in_review")}>In review</button><button className="small-button" disabled={adminBusyId === r.id} onClick={() => void updateSupportRequest(r.id,"resolved")}>{r.request_type === "cancellation" ? "Approve cancellation" : "Resolve"}</button><button className="small-button" style={{ background: "#eee", color: "#555" }} disabled={adminBusyId === r.id} onClick={() => void updateSupportRequest(r.id,"rejected")}>Reject</button></div>
+              </article>)}</div>}
             </div>
             <div className="data-panel"><div className="data-panel-head"><h3>Driver applications</h3><span className="status pending">{applications.length} pending</span></div>
               {applications.length === 0 ? <div className="empty-state">No pending driver applications.</div> : <div className="table-wrap"><table><thead><tr><th>APPLICANT</th><th>LICENCE NUMBER</th><th>SUBMITTED</th><th>REVIEW</th></tr></thead><tbody>{applications.map((a) => <tr key={a.id}><td>{a.full_name}</td><td>{a.license_number}</td><td>{new Date(a.created_at).toLocaleDateString("en-IN")}</td><td><div className="inline-control"><button className="small-button" disabled={adminBusyId === a.id} onClick={() => void reviewApplication(a.id, true)}>Approve</button><button className="small-button" style={{ background: "#eee", color: "#555" }} disabled={adminBusyId === a.id} onClick={() => void reviewApplication(a.id, false)}>Reject</button></div></td></tr>)}</tbody></table></div>}
