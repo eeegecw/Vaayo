@@ -19,8 +19,8 @@ type ServiceType = "one_way" | "hourly" | "full_day";
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
 type Booking = Omit<Tables<"bookings">, "service_type"> & {
   service_type: ServiceType;
-  customer: Pick<Tables<"profiles">, "full_name" | "phone"> | null;
-  assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone"> | null;
+  customer: Pick<Tables<"profiles">, "full_name" | "phone">[];
+  assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone">[];
 };
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
@@ -220,7 +220,7 @@ export default function VayoApp() {
     if (!supabase || !user) return;
     setLoadingBookings(true);
     const { data, error } = await supabase.from("bookings")
-      .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
+      .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
       .order("created_at", { ascending: false }).limit(100);
     if (error) setNotice(error.message);
     else setBookings((data ?? []) as Booking[]);
@@ -935,8 +935,8 @@ export default function VayoApp() {
                             <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Received {formatDateTime(b.created_at, "Unknown")}</div>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.full_name || "Customer details unavailable"}</div>
-                            {b.customer?.phone ? (
+                            <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.[0]?.full_name || "Customer details unavailable"}</div>
+                            {b.customer?.[0]?.phone ? (
                               <a href={`tel:${b.customer.phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
                                 <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
                                 {b.customer.phone}
@@ -969,8 +969,8 @@ export default function VayoApp() {
                           <td>
                             {b.driver_id ? (
                               <>
-                                <div style={{ fontWeight: 700 }}>{b.assigned_driver?.full_name || "Assigned"}</div>
-                                {b.assigned_driver?.phone ? (
+                                <div style={{ fontWeight: 700 }}>{b.assigned_driver?.[0]?.full_name || "Assigned"}</div>
+                                {b.assigned_driver?.[0]?.phone ? (
                                   <a href={`tel:${b.assigned_driver.phone}`} style={{ display: "inline-block", marginTop: 4, color: "var(--muted)", textDecoration: "none" }}>
                                     <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
                                     {b.assigned_driver.phone}
