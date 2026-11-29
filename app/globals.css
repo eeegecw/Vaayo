@@ -4792,3 +4792,96 @@ td { color: #38303d; }
     animation: poster-wheel-rotate .7s linear infinite;
   }
 }
+
+
+/* VAYO premium intro */
+.vayo-intro-screen {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #f0e6f0;
+  color: #241b2a;
+  animation: vayo-intro-exit .65s cubic-bezier(.7, 0, .2, 1) 1.55s both;
+}
+.vayo-intro-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(78vw, 280px);
+  animation: vayo-intro-arrive .75s cubic-bezier(.2, .8, .2, 1) both;
+}
+.vayo-intro-wheel {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 25px;
+  animation: vayo-intro-wheel-spin 1.15s cubic-bezier(.35, .05, .25, 1) infinite;
+}
+.vayo-intro-wheel svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #392c43;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vayo-intro-wheel svg circle:nth-of-type(3) { fill: #392c43; stroke: #392c43; }
+.vayo-intro-wheel svg circle:nth-of-type(n+4) { fill: #8d70a0; stroke: none; }
+.vayo-intro-wordmark {
+  font-family: "Arial Black", "DM Sans", Arial, sans-serif;
+  font-size: clamp(58px, 13vw, 82px);
+  font-weight: 900;
+  line-height: .9;
+  letter-spacing: -.095em;
+}
+.vayo-intro-wordmark span { color: #9475a6; }
+.vayo-intro-tagline {
+  margin: 14px 0 27px;
+  color: #76627f;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .28em;
+}
+.vayo-intro-progress {
+  width: 116px;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(57, 44, 67, .13);
+}
+.vayo-intro-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #725783;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: vayo-intro-progress-fill 1.55s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+.vayo-intro-caption {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  color: #8b7893;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+@keyframes vayo-intro-wheel-spin { to { transform: rotate(360deg); } }
+@keyframes vayo-intro-progress-fill { to { transform: scaleX(1); } }
+@keyframes vayo-intro-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes vayo-intro-exit {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vayo-intro-screen { animation-duration: .2s; animation-delay: .2s; }
+  .vayo-intro-wheel { animation-duration: 2.5s; }
+  .vayo-intro-progress span { animation-duration: .2s; }
+  .vayo-intro-content { animation: none; }
+}
