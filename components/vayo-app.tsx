@@ -9,7 +9,7 @@ import {
   ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle, Bookmark, MapPin, Trash2,
   CheckCircle2, Clock3, KeyRound, Loader2, Menu,
   Navigation, ShieldCheck, Users, Wallet, X,
-  ClipboardList, AlertCircle, Phone, Mail, FileText
+  ClipboardList, AlertCircle, Phone, Mail, FileText, BarChart3, TrendingUp, Percent
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -28,6 +28,7 @@ type PublicStats = { completed_trips: number; registered_drivers: number; custom
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
 type SavedLocation = { id: string; user_id: string; label: string; address: string; created_at: string };
+type AdminAnalytics = { days: number; summary: { total_bookings: number; completed_bookings: number; cancelled_bookings: number; active_bookings: number; unique_customers: number; completed_fare_value: number; average_completed_fare: number }; daily: { day: string; bookings: number; completed: number }[]; services: { service_type: string; bookings: number; completed: number; fare_value: number }[]; drivers: { driver_id: string; driver_name: string; assigned_trips: number; completed_trips: number; fare_value: number }[] };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -142,6 +143,10 @@ export default function VayoApp() {
   const [savedLocationLabel, setSavedLocationLabel] = useState("Home");
   const [savedLocationAddress, setSavedLocationAddress] = useState("");
   const [savedLocationBusy, setSavedLocationBusy] = useState(false);
+  const [analyticsDays, setAnalyticsDays] = useState(30);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState("");
 
   useEffect(() => {
     if (!selectedReceipt) return;
@@ -428,6 +433,19 @@ export default function VayoApp() {
     if (profile?.role === "customer") { void refreshDriverData(); void refreshSavedLocations(); }
     if (profile?.role === "admin") void refreshAdminData();
   }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData, refreshSupportRequests, refreshSavedLocations]);
+
+  const refreshAdminAnalytics = useCallback(async () => {
+    if (!supabase || profile?.role !== "admin") return;
+    setAnalyticsLoading(true); setAnalyticsError("");
+    const { data, error } = await supabase.rpc("get_admin_analytics", { p_days: analyticsDays });
+    setAnalyticsLoading(false);
+    if (error) { setAnalyticsError(error.message); return; }
+    setAnalytics(data as AdminAnalytics);
+  }, [supabase, profile?.role, analyticsDays]);
+
+  useEffect(() => {
+    if (view === "admin" && profile?.role === "admin") void refreshAdminAnalytics();
+  }, [view, profile?.role, refreshAdminAnalytics]);
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1227,6 +1245,31 @@ export default function VayoApp() {
               <div className="admin-metric-card"><span className="admin-metric-icon"><Clock3 size={18}/></span><div className="admin-metric-label">Pending applications</div><div className="admin-metric-value">{applications.length}</div><small>Awaiting admin review</small></div>
               <div className="admin-metric-card"><span className="admin-metric-icon"><CarFront size={18}/></span><div className="admin-metric-label">Registered drivers</div><div className="admin-metric-value">{drivers.length}</div><small>Approved driver accounts</small></div>
             </div>
+            <section className="data-panel vayo-analytics-panel">
+              <div className="data-panel-head vayo-analytics-head"><div><h3><BarChart3 size={17}/> Business analytics</h3><span className="admin-panel-caption">Live database reporting · booking creation date</span></div><div className="vayo-analytics-filters">{[{days:7,label:"7D"},{days:30,label:"30D"},{days:90,label:"90D"},{days:365,label:"1Y"}].map((item) => <button key={item.days} className={analyticsDays === item.days ? "active" : ""} onClick={() => setAnalyticsDays(item.days)}>{item.label}</button>)}</div></div>
+              {analyticsLoading && !analytics ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading analytics…</p></div> : analyticsError ? <div className="vayo-analytics-error"><AlertCircle size={16}/><span>{analyticsError}</span><button className="small-button" onClick={() => void refreshAdminAnalytics()}>Retry</button></div> : analytics && <>
+                <div className="vayo-analytics-kpis">
+                  <article><span>Total bookings</span><strong>{Number(analytics.summary.total_bookings).toLocaleString("en-IN")}</strong><small><ClipboardList size={12}/> All booking requests</small></article>
+                  <article><span>Completed trips</span><strong>{Number(analytics.summary.completed_bookings).toLocaleString("en-IN")}</strong><small><CheckCircle2 size={12}/> Successfully completed</small></article>
+                  <article><span>Fare value</span><strong>{rupees(Number(analytics.summary.completed_fare_value))}</strong><small><Wallet size={12}/> Completed trips · quoted fares</small></article>
+                  <article><span>Cancellation rate</span><strong>{analytics.summary.total_bookings ? (Number(analytics.summary.cancelled_bookings) / Number(analytics.summary.total_bookings) * 100).toFixed(1) : "0.0"}%</strong><small><Percent size={12}/> Cancelled / total bookings</small></article>
+                  <article><span>Customers</span><strong>{Number(analytics.summary.unique_customers).toLocaleString("en-IN")}</strong><small><Users size={12}/> Unique customers</small></article>
+                  <article><span>Average trip fare</span><strong>{rupees(Number(analytics.summary.average_completed_fare))}</strong><small><TrendingUp size={12}/> Completed bookings</small></article>
+                </div>
+                <div className="vayo-analytics-grid">
+                  <section className="vayo-analytics-chart"><div className="vayo-analytics-subhead"><div><strong>Booking trend</strong><small>Requests and completed trips by day</small></div><span>{analytics.summary.active_bookings} active</span></div>
+                    <div className="vayo-analytics-bars" role="img" aria-label="Daily bookings and completed trips">
+                      {analytics.daily.map((day) => { const max = Math.max(1, ...analytics.daily.map((entry) => entry.bookings)); return <div className="vayo-analytics-bar-col" key={day.day} title={`${day.day}: ${day.bookings} bookings, ${day.completed} completed`}><div className="vayo-analytics-bar-stack"><i style={{height:`${Math.max(day.bookings ? 5 : 0, day.bookings / max * 100)}%`}}/><b style={{height:`${Math.max(day.completed ? 4 : 0, day.completed / max * 100)}%`}}/></div><small>{analyticsDays <= 7 ? new Date(day.day).toLocaleDateString("en-IN",{weekday:"short"}) : new Date(day.day).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small></div>; })}
+                    </div><div className="vayo-analytics-legend"><span><i/> Bookings</span><span><i/> Completed</span></div>
+                  </section>
+                  <section className="vayo-analytics-services"><div className="vayo-analytics-subhead"><div><strong>Service breakdown</strong><small>Bookings by service type</small></div></div>
+                    {analytics.services.length ? analytics.services.map((item) => <div className="vayo-analytics-service" key={item.service_type}><div><strong>{services.find((serviceItem) => serviceItem.id === item.service_type)?.title ?? item.service_type}</strong><span>{item.bookings} bookings · {item.completed} completed</span></div><b>{analytics.summary.total_bookings ? Math.round(item.bookings / analytics.summary.total_bookings * 100) : 0}%</b><div className="vayo-analytics-progress"><i style={{width:`${analytics.summary.total_bookings ? item.bookings / analytics.summary.total_bookings * 100 : 0}%`}}/></div></div>) : <p className="vayo-analytics-empty">No service data for this period.</p>}
+                  </section>
+                </div>
+                <section className="vayo-analytics-drivers"><div className="vayo-analytics-subhead"><div><strong>Driver performance</strong><small>Trips assigned during this period</small></div></div>{analytics.drivers.length ? <div className="table-wrap"><table><thead><tr><th>DRIVER</th><th>ASSIGNED</th><th>COMPLETED</th><th>COMPLETED FARE VALUE</th></tr></thead><tbody>{analytics.drivers.map((driver) => <tr key={driver.driver_id}><td>{driver.driver_name}</td><td>{driver.assigned_trips}</td><td>{driver.completed_trips}</td><td>{rupees(Number(driver.fare_value))}</td></tr>)}</tbody></table></div> : <p className="vayo-analytics-empty">No assigned driver trips in this period.</p>}</section>
+                <div className="vayo-analytics-footnote">Fare value is calculated from recorded quoted fares on completed bookings; it is not a payment reconciliation or proof of money collected. {analyticsLoading && <span>Updating…</span>}</div>
+              </>}
+            </section>
             <div className="admin-overview-grid">
               <section className="data-panel admin-trend-panel">
                 <div className="data-panel-head"><div><h3>Booking activity</h3><span className="admin-panel-caption">Last 7 days · based on booking creation date</span></div><span className="admin-panel-total">{adminTrend.reduce((sum, day) => sum + day.count, 0)} bookings</span></div>
