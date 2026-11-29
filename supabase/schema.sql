@@ -443,7 +443,7 @@ begin
     raise exception 'Enter a name between 2 and 80 characters';
   end if;
 
-  if p_phone is null or p_phone !~ '^\\+?[0-9]{10,15}$' then
+  if p_phone is null or p_phone !~ $phone_regex$^\+?[0-9]{10,15}$phone_regex$ then
     raise exception 'Enter a valid phone number with 10 to 15 digits';
   end if;
 
