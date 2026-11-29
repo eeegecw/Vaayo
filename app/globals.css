@@ -5465,3 +5465,46 @@ td { color: #38303d; }
   .vayo-admin-support-list { padding-inline: 15px; }
   .vayo-admin-support-top { flex-direction: column; }
 }
+
+
+/* Digital trip receipts */
+.vayo-receipt-button { display: inline-flex; align-items: center; gap: 5px; margin-left: 7px; border-color: #d9c9e1; color: #70547f; background: #f8f3fa; }
+.vayo-receipt-print-root { display: none; }
+.vayo-digital-receipt { width: min(100%, 720px); margin: 30px auto; padding: 48px 54px; background: #fff; color: #29232d; font-family: Arial, sans-serif; }
+.vayo-receipt-header { padding-bottom: 27px; border-bottom: 1px solid #e9e3eb; }
+.vayo-receipt-brand { color: #33283a; font-size: 30px; font-weight: 900; letter-spacing: .12em; }
+.vayo-receipt-brand span { color: #a47cb3; }
+.vayo-receipt-paid { display: inline-block; margin-top: 18px; padding: 7px 11px; border-radius: 30px; background: #edf5ef; color: #3d7651; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.vayo-receipt-header p { margin: 10px 0 0; color: #817786; font-size: 12px; }
+.vayo-receipt-title { display: flex; justify-content: space-between; align-items: end; gap: 15px; padding: 28px 0 24px; }
+.vayo-receipt-title small,.vayo-receipt-grid small,.vayo-receipt-route > small,.vayo-receipt-total small { display: block; margin-bottom: 8px; color: #9a8fa0; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.vayo-receipt-title h1 { margin: 0; color: #2f2634; font-family: Georgia,serif; font-size: 30px; font-weight: 400; }
+.vayo-receipt-id { text-align: right; color: #9a8fa0; font-size: 9px; letter-spacing: .1em; }
+.vayo-receipt-id strong { display: block; margin-top: 6px; color: #403447; font-size: 15px; letter-spacing: .06em; }
+.vayo-receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 28px; padding: 23px 0; border-top: 1px solid #eee9f0; border-bottom: 1px solid #eee9f0; }
+.vayo-receipt-grid strong { color: #423748; font-size: 13px; font-weight: 600; }
+.vayo-receipt-route { padding: 25px 0; }
+.vayo-receipt-route > div { display: grid; grid-template-columns: 65px 1fr; gap: 12px; padding: 8px 0; }
+.vayo-receipt-route > div span { color: #a095a5; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.vayo-receipt-route > div strong { color: #44394a; font-size: 13px; font-weight: 600; }
+.vayo-receipt-total { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 20px; border-radius: 12px; background: #f7f3f8; }
+.vayo-receipt-total strong { color: #35283d; font-family: Georgia,serif; font-size: 27px; font-weight: 400; }
+.vayo-receipt-total > span { color: #887a8e; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.vayo-receipt-footer { display: flex; flex-direction: column; align-items: center; gap: 7px; padding-top: 30px; text-align: center; }
+.vayo-receipt-footer > strong { color: #45364d; font-size: 14px; letter-spacing: .16em; }
+.vayo-receipt-footer > span { color: #87798c; font-family: Georgia,serif; font-size: 14px; font-style: italic; }
+.vayo-receipt-footer > small { margin-top: 8px; color: #a399a8; font-size: 9px; line-height: 1.5; }
+.vayo-receipt-screen-actions { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+@media (max-width: 600px) {
+  .vayo-digital-receipt { padding: 30px 22px; }
+  .vayo-receipt-title h1 { font-size: 25px; }
+  .vayo-receipt-grid { gap: 18px 12px; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body * { visibility: hidden !important; }
+  .vayo-receipt-print-root,.vayo-receipt-print-root * { visibility: visible !important; }
+  .vayo-receipt-print-root { display: block !important; position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; }
+  .vayo-digital-receipt { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 12mm 10mm !important; box-shadow: none !important; }
+  .vayo-receipt-screen-actions { display: none !important; }
+}
