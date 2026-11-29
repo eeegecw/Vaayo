@@ -23,7 +23,8 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
   assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone">[];
 };
 type DriverApplication = Tables<"driver_applications">;
-type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;\ntype DriverDirectoryEntry = { user_id: string; full_name: string | null; phone: string | null; photo_url: string | null; experience_years: number; bio: string | null; rating: number; review_count: number; verified: boolean };
+type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
+type DriverDirectoryEntry = { user_id: string; full_name: string | null; phone: string | null; photo_url: string | null; experience_years: number; bio: string | null; rating: number; review_count: number; verified: boolean };
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
