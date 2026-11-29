@@ -201,9 +201,8 @@ export default function VayoApp() {
     setProfile(nextProfile);
     setCustomerName(nextProfile.full_name ?? (typeof currentUser.user_metadata?.full_name === "string" ? currentUser.user_metadata.full_name : ""));
     setCustomerPhone(nextProfile.phone ?? currentUser.phone ?? "");
-    if (nextProfile.role === "admin") setView("admin");
-    else if (nextProfile.role === "driver") setView("driver");
-    else setView("home");
+    // Keep the public home page as the default on load and token refresh.
+    // Users open Driver desk or Admin explicitly from the navigation.
   }, [supabase]);
 
   useEffect(() => {
