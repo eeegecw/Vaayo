@@ -1181,7 +1181,7 @@ export default function VayoApp() {
                 <h3 className="form-title">Where do you need a driver?</h3><p className="form-sub">This request is for a driver to take your own car.</p>
                 <div className="service-options">
                   {services.filter((item) => item.id !== "hourly").map((item, index) => <button type="button" key={item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
-                    {index === 0 ? <Navigation size={16}/> : index === 1 ? <Clock3 size={16}/> : <CalendarClock size={16}/>}<strong>{item.title}</strong>
+                    {index === 0 ? <Navigation size={16}/> : <CalendarClock size={16}/>}<strong>{item.title}</strong>
                   </button>)}
                 </div>
                 <div className="field-grid">
@@ -1196,7 +1196,7 @@ export default function VayoApp() {
                 {service === "full_day" && <div className="field"><label htmlFor="duration-days">HOW MANY DAYS?</label><select id="duration-days" value={durationDays} onChange={(e) => setDurationDays(e.target.value)}>{Array.from({ length: 30 }, (_, i) => i + 1).map((days) => <option key={days} value={String(days)}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>}{service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                 <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
                 <div className="vayo-estimator">
-                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>₹10/km with a 20 km minimum. Fuel costs are excluded.</p></div><Wallet size={20}/></div>
+                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>{service === "one_way" ? "₹10/km with a 20 km minimum. Fuel excluded." : "₹2,000 per day. Fuel excluded."}</p></div><Wallet size={20}/></div>
                   {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="0.1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
                   {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × ₹10/km. Minimum charge: ₹200. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
                   {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × ₹2,000/day. Fuel costs excluded.</p>}
