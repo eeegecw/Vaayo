@@ -161,6 +161,10 @@ export type Database = {
         Args: { p_accept: boolean; p_booking_id: string }
         Returns: undefined
       }
+      update_customer_contact: {
+        Args: { p_full_name: string; p_phone: string }
+        Returns: undefined
+      }
       review_driver_application: {
         Args: { p_application_id: string; p_approve: boolean }
         Returns: undefined
