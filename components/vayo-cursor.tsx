@@ -24,6 +24,8 @@ export default function VayoCursor() {
 
       const x = event.clientX;
       const y = event.clientY;
+      const overConvertible = document.elementFromPoint(x, y)?.closest(".poster-car-scene");
+      cursor.classList.toggle("is-near-convertible", Boolean(overConvertible));
       const dx = x - lastX;
       const dy = y - lastY;
       const tilt = Math.max(-7, Math.min(7, dx * 0.12 + dy * 0.05));
