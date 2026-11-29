@@ -888,8 +888,8 @@ export default function VayoApp() {
               </>
             ) : (
               <>
-                <button className="nav-login" onClick={() => openAuth("signin")}>Log in</button>
-                <button className="nav-signup" onClick={() => openAuth("signin")}>Driver / Admin login</button>
+                <button className="nav-login" onClick={() => openAuth("signin")}>Driver / Admin login</button>
+                <button className="nav-signup" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>
               </>
             )}
           </div>
@@ -984,7 +984,7 @@ export default function VayoApp() {
               </Link>
               <div className="mobile-nav-actions">
                 {!user ? (
-                  <button className="mobile-signup" onClick={() => openAuth("signin")}>Driver / Admin login</button>
+                  <button className="mobile-signup" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>
                 ) : (
                   <button className="mobile-signup" onClick={() => go("bookings")}>My bookings</button>
                 )}
@@ -1733,8 +1733,8 @@ export default function VayoApp() {
         <div className="modal">
           <button className="modal-close" aria-label="Close" onClick={() => { setAuthOpen(false); setAuthError(""); setAuthMessage(""); }}><X size={16}/></button>
           <span className="brand-mark"><KeyRound size={20}/></span>
-          <h2>{authMode === "signup" ? "Create your VAYO account" : "Welcome to VAYO"}</h2>
-          <p>{authMode === "signup" ? "Create an account to book a driver or apply to drive with VAYO." : "Sign in to manage your bookings and driver account."}</p>
+          <h2>Driver &amp; Admin sign in</h2>
+          <p>This portal is reserved for approved VAYO drivers and administrators.</p>
           <form onSubmit={submitAuth}>
             {authMode === "signup" && <div className="field"><label htmlFor="username">USERNAME / DISPLAY NAME</label><input id="username" className="input" type="text" autoComplete="name" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Your name" minLength={2} maxLength={60} required/></div>}
             <div className="field"><label htmlFor="email">EMAIL ADDRESS</label><input id="email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required/></div>
@@ -1745,10 +1745,8 @@ export default function VayoApp() {
               {authBusy ? <Loader2 size={15} className="spinner"/> : <KeyRound size={14}/>} {authMode === "signup" ? "Create account" : "Sign in"} <ArrowRight size={14}/>
             </button>
           </form>
-          <button className="nav-link" type="button" style={{ width: "100%", marginTop: 12 }} onClick={() => { setAuthMode(authMode === "signin" ? "signup" : "signin"); setAuthError(""); setAuthMessage(""); }}>
-            {authMode === "signin" ? "New to VAYO? Create an account" : "Already registered? Sign in"}
-          </button>
-          <div className="notice"><ShieldCheck size={15}/> Passwords are managed securely by Supabase Auth. Your username is shown on your VAYO account; use your email address to sign in.</div>
+          <p className="form-hint" style={{ marginTop: 12 }}>Need driver access? Contact VAYO to apply and receive your portal credentials.</p>
+          <div className="notice"><ShieldCheck size={15}/> Passwords are managed securely. Use the email address issued for your VAYO staff account.</div>
         </div>
       </div>}
     </div>
