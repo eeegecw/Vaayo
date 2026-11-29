@@ -24,6 +24,7 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
 };
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
+type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -62,6 +63,25 @@ const formatTime = (value: string | null, fallback: string) => {
   }).format(date);
 };
 
+function AnimatedMetric({ value }: { value: number }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    let start = 0;
+    const duration = 1150;
+    const animate = (timestamp: number) => {
+      if (!start) start = timestamp;
+      const progress = Math.min(1, (timestamp - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(value * eased));
+      if (progress < 1) frame = window.requestAnimationFrame(animate);
+    };
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{display.toLocaleString("en-IN")}</>;
+}
+
 export default function VayoApp() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const configured = Boolean(supabase);
@@ -99,6 +119,7 @@ export default function VayoApp() {
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, string>>({});
   const [assignDrafts, setAssignDrafts] = useState<Record<string, string>>({});
   const [adminBusyId, setAdminBusyId] = useState("");
+  const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
 
   useEffect(() => {
     if (!menuOpen && !desktopMenuOpen) return;
@@ -203,6 +224,20 @@ export default function VayoApp() {
     setCustomerPhone(nextProfile.phone ?? currentUser.phone ?? "");
     // Keep the public home page as the default on load and token refresh.
     // Users open Driver desk or Admin explicitly from the navigation.
+  }, [supabase]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase.rpc("get_public_vayo_stats").then(({ data, error }) => {
+      if (!active || error || !data?.[0]) return;
+      setPublicStats({
+        completed_trips: Number(data[0].completed_trips ?? 0),
+        registered_drivers: Number(data[0].registered_drivers ?? 0),
+        customers_served: Number(data[0].customers_served ?? 0),
+      });
+    });
+    return () => { active = false; };
   }, [supabase]);
 
   useEffect(() => {
@@ -801,6 +836,29 @@ export default function VayoApp() {
               <span>YOUR CAR STAYS YOURS <i>·</i> VAYO / 01</span>
             </div>
           </main>
+
+          <section className="vayo-stats-section" aria-label="VAYO service statistics">
+            <div className="vayo-stats-heading">
+              <span className="eyebrow">VAYO IN NUMBERS</span>
+              <h2>Every journey adds up.</h2>
+              <p>Real numbers from the VAYO platform, updated from our booking database.</p>
+            </div>
+            <div className="vayo-stats-grid">
+              <article className="vayo-stat-item">
+                <span className="vayo-stat-number">{publicStats ? <AnimatedMetric value={publicStats.completed_trips} /> : "—"}<span>+</span></span>
+                <span className="vayo-stat-label">COMPLETED TRIPS</span>
+              </article>
+              <article className="vayo-stat-item">
+                <span className="vayo-stat-number">{publicStats ? <AnimatedMetric value={publicStats.registered_drivers} /> : "—"}<span>+</span></span>
+                <span className="vayo-stat-label">REGISTERED DRIVERS</span>
+              </article>
+              <article className="vayo-stat-item">
+                <span className="vayo-stat-number">{publicStats ? <AnimatedMetric value={publicStats.customers_served} /> : "—"}<span>+</span></span>
+                <span className="vayo-stat-label">CUSTOMERS SERVED</span>
+              </article>
+            </div>
+            <span className="vayo-stats-footnote">LIVE COUNTS · SOURCED FROM VAYO BOOKINGS &amp; PROFILES</span>
+          </section>
 
           <section className="pricing-section" id="charges">
             <div className="pricing-heading">
