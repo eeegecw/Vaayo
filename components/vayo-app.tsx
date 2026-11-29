@@ -18,7 +18,7 @@ type View = "home" | "bookings" | "tracking" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
 type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
-type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };
+
 type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
   customer_id: string | null;
   guest_name: string | null;
@@ -125,9 +125,6 @@ export default function VayoApp() {
   const [pricingBusy, setPricingBusy] = useState(false);
   const [estimateDistance, setEstimateDistance] = useState("20");
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
-  const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
-  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
   const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
   const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
   const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
@@ -913,7 +910,6 @@ export default function VayoApp() {
           <div className="nav-account">
             {user ? (
               <>
-                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
                 <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
                 {profile?.role === "admin" ? <button className="nav-login" onClick={() => go("admin")}>Admin desk</button> : profile?.role === "driver" ? <button className="nav-login" onClick={() => go("driver")}>Driver desk</button> : <button className="nav-login" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>}
                 <button className="nav-signup" onClick={signOut}>Sign out</button>
