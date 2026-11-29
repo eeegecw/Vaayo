@@ -5255,3 +5255,149 @@ td { color: #38303d; }
   .vayo-review-form .button { width: 100%; justify-content: center; }
   .vayo-review-verified { font-size: 7px; }
 }
+
+
+/* VAYO admin operations overview */
+.admin-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.admin-metric-card {
+  position: relative;
+  min-width: 0;
+  padding: 19px 20px 17px;
+  border: 1px solid #e7ddea;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff 0%, #faf6fb 100%);
+  box-shadow: 0 7px 20px rgba(48, 31, 57, .045);
+}
+.admin-metric-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: #f0e7f3;
+  color: #88669a;
+}
+.admin-metric-label {
+  color: #817488;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.admin-metric-value {
+  margin-top: 7px;
+  color: #29202f;
+  font: 600 clamp(23px, 2.3vw, 31px)/1.1 "Manrope", Arial, sans-serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.admin-metric-card small {
+  display: block;
+  margin-top: 7px;
+  color: #9a8da0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.admin-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(250px, .85fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.admin-overview-grid .data-panel { min-width: 0; }
+.admin-panel-caption {
+  display: block;
+  margin-top: 5px;
+  color: #95899a;
+  font-size: 10px;
+  font-weight: 500;
+}
+.admin-panel-total {
+  color: #80618f;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-trend-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  height: 190px;
+  padding: 20px 22px 14px;
+}
+.admin-trend-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.admin-trend-day > strong {
+  color: #55445f;
+  font-size: 11px;
+  font-weight: 800;
+}
+.admin-trend-track {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: min(100%, 34px);
+  flex: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f4eef6;
+}
+.admin-trend-track span {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #b69ac4 0%, #80618f 100%);
+  transition: height .25s ease;
+}
+.admin-trend-day > small {
+  color: #95899a;
+  font-size: 9px;
+  font-weight: 700;
+}
+.admin-status-list { padding: 8px 20px 14px; }
+.admin-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0eaf2;
+  color: #6e6275;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+.admin-status-row:last-child { border-bottom: 0; }
+.admin-status-row > span { display: inline-flex; align-items: center; gap: 9px; }
+.admin-status-row > strong { color: #302638; font-size: 12px; }
+.admin-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #b8aabd; }
+.admin-status-dot.requested,.admin-status-dot.quoted { background: #c69b55; }
+.admin-status-dot.confirmed,.admin-status-dot.assigned,.admin-status-dot.in_progress { background: #8b75a0; }
+.admin-status-dot.completed { background: #719477; }
+.admin-status-dot.declined,.admin-status-dot.cancelled { background: #c27e7a; }
+@media (max-width: 900px) {
+  .admin-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-overview-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .admin-metrics-grid { gap: 10px; }
+  .admin-metric-card { padding: 15px 14px; }
+  .admin-metric-icon { width: 30px; height: 30px; margin-bottom: 11px; }
+  .admin-metric-value { font-size: 23px; }
+  .admin-metric-card small { font-size: 9px; }
+  .admin-overview-grid { gap: 12px; }
+  .admin-trend-chart { gap: 6px; height: 160px; padding: 16px 12px 12px; }
+  .admin-panel-total { font-size: 9px; }
+  .admin-status-list { padding-inline: 15px; }
+}
