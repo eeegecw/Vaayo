@@ -5631,3 +5631,24 @@ td { color: #38303d; }
   .vayo-driver-profile-form .field:nth-child(3) { grid-column: auto; }
   .vayo-driver-profile-form > button { width: 100%; justify-content: center; }
 }
+
+
+/* VAYO fare estimator */
+.vayo-estimator { margin: 18px 0; padding: 17px 18px; border: 1px solid #e6dbea; border-radius: 12px; background: linear-gradient(135deg,#fbf8fc,#f5eff8); }
+.vayo-estimator-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; color:#80648e; }
+.vayo-estimator-head h4 { margin:4px 0 3px; color:#2b2230; font:500 21px "Newsreader",Georgia,serif; }
+.vayo-estimator-head p { margin:0; color:#897e8e; font-size:11px; }
+.vayo-estimator .field { margin-top:13px; }
+.vayo-estimator .field label { display:block; margin-bottom:6px; color:#796b80; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.vayo-estimator .field input { width:100%; height:40px; padding:0 11px; border:1px solid #e3d9e7; border-radius:8px; background:#fff; color:#302638; }
+.vayo-estimator-detail { margin:12px 0 0; color:#786b7e; font-size:11px; }
+.vayo-estimator-total { margin-top:12px; color:#211a25; font:500 30px "Newsreader",Georgia,serif; }
+.vayo-estimator > small { display:block; margin-top:4px; color:#8a7f8e; font-size:10px; line-height:1.5; }
+.vayo-pricing-admin { margin-bottom:22px; }
+.vayo-pricing-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; padding:18px 20px 10px; }
+.vayo-pricing-form .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.vayo-pricing-form .field label { color:#796b80; font-size:9px; font-weight:800; letter-spacing:.09em; }
+.vayo-pricing-form .field input { width:100%; min-width:0; height:40px; padding:0 10px; border:1px solid #e3d9e7; border-radius:8px; color:#302638; background:#fff; }
+.vayo-pricing-form > button { justify-self:start; align-self:end; min-height:40px; }
+.vayo-pricing-note { margin:0; padding:0 20px 17px; color:#8a7f8e; font-size:10px; line-height:1.5; }
+@media(max-width:680px) { .vayo-pricing-form { grid-template-columns:1fr 1fr; padding:15px; } .vayo-pricing-form > button { grid-column:1/-1; width:100%; justify-content:center; } .vayo-pricing-note { padding:0 15px 15px; } }
