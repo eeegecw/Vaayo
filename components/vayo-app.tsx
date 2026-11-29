@@ -403,7 +403,7 @@ export default function VayoApp() {
       ? Math.max(distance, 20) * 10
       : service === "hourly"
         ? Number(durationHours) * pricingSettings.hourly_rate
-        : pricingSettings.full_day_rate;
+        : Number(durationDays) * pricingSettings.full_day_rate;
     return Math.max(raw, pricingSettings.minimum_fare);
   }, [pricingConfigured, pricingSettings, service, estimateDistance, durationHours, durationDays]);
 
