@@ -845,7 +845,7 @@ export default function VayoApp() {
                 </div>
                 <div className="field-grid">
                   <div className="field"><label htmlFor="customer-name">NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
-                  <div className="field"><label htmlFor="customer-phone">PHONE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="+91 98765 43210" pattern="[+]?[0-9\s()-]{10,20}" maxLength={20} required/></div>
+                  <div className="field"><label htmlFor="customer-phone">PHONE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="9961441424" pattern="[+]?[0-9\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
                 <div className="field-grid">
                   <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
