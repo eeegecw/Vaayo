@@ -5401,3 +5401,67 @@ td { color: #38303d; }
   .admin-panel-total { font-size: 9px; }
   .admin-status-list { padding-inline: 15px; }
 }
+
+
+/* VAYO customer support and cancellation centre */
+.vayo-support-panel {
+  margin: 24px 0;
+  padding: 0 0 22px;
+  overflow: hidden;
+  border: 1px solid #e7ddea;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #faf6fb 100%);
+  box-shadow: 0 8px 24px rgba(48, 31, 57, .045);
+}
+.vayo-support-panel > .data-panel-head { padding: 19px 24px; border-bottom: 1px solid #eee6f0; }
+.vayo-support-panel > .data-panel-head h3 { color: #2b2031; font: 400 23px/1.2 "Newsreader", Georgia, serif; }
+.vayo-support-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 18px;
+  width: min(calc(100% - 48px), 900px);
+  margin: 22px auto 24px;
+  align-items: start;
+}
+.vayo-support-form .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; }
+.vayo-support-form .field label { color: #796b80; font-size: 9px; font-weight: 800; letter-spacing: .11em; }
+.vayo-support-form .field input,.vayo-support-form .field select,.vayo-support-form .field textarea {
+  width: 100%; min-width: 0; border: 1px solid #e3d9e7; border-radius: 9px; background: #fff; color: #302638; font: 500 13px "Manrope",Arial,sans-serif;
+}
+.vayo-support-form .field input,.vayo-support-form .field select { height: 46px; padding: 0 13px; }
+.vayo-support-form .field textarea { min-height: 112px; padding: 12px 13px; line-height: 1.6; resize: vertical; }
+.vayo-support-form .field input:focus,.vayo-support-form .field select:focus,.vayo-support-form .field textarea:focus {
+  outline: none; border-color: #a88ab6; box-shadow: 0 0 0 3px rgba(168,138,182,.13);
+}
+.vayo-support-form .support-message-field { grid-column: 1 / -1; }
+.vayo-support-form > .button { justify-self: start; min-height: 43px; padding: 0 18px; border-radius: 9px; }
+.vayo-support-history { width: min(calc(100% - 48px), 900px); margin: 0 auto; }
+.vayo-support-history h4 { margin: 0 0 12px; color: #403347; font: 600 14px "Manrope",Arial,sans-serif; }
+.vayo-support-history > p { color: #918496; font-size: 12px; }
+.vayo-support-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 15px; padding: 13px 0; border-top: 1px solid #eee7f0; }
+.vayo-support-item > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vayo-support-item strong { color: #3b3042; font-size: 12px; }
+.vayo-support-item div span { color: #918496; font-size: 10px; text-transform: capitalize; }
+.vayo-support-admin-note { grid-column: 1 / -1; margin: 0; padding: 9px 11px; border-radius: 8px; background: #f2ebf5; color: #705a7c; font-size: 11px; line-height: 1.5; }
+.vayo-support-footnote { width: min(calc(100% - 48px), 900px); margin: 17px auto 0; color: #96899b; font-size: 10px; line-height: 1.6; }
+.vayo-admin-support-list { padding: 0 20px 16px; }
+.vayo-admin-support-item { padding: 17px 0; border-bottom: 1px solid #eee7f0; }
+.vayo-admin-support-item:last-child { border-bottom: 0; }
+.vayo-admin-support-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.vayo-admin-support-top > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.vayo-support-type { color: #896b9a; font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.vayo-admin-support-top strong { color: #33283b; font-size: 13px; }
+.vayo-admin-support-top small { color: #988c9d; font-size: 10px; }
+.vayo-admin-support-item > p { margin: 10px 0; color: #6f6376; font-size: 12px; line-height: 1.6; }
+.vayo-admin-support-item > textarea { width: 100%; margin: 5px 0 10px; padding: 10px 12px; border: 1px solid #e4dbe8; border-radius: 8px; color: #352b3d; background: #fff; font: 12px "Manrope",Arial,sans-serif; resize: vertical; }
+.vayo-admin-support-item .inline-control { flex-wrap: wrap; }
+@media (max-width: 650px) {
+  .vayo-support-panel > .data-panel-head { padding: 16px 17px; align-items: flex-start; gap: 8px; }
+  .vayo-support-panel > .data-panel-head h3 { font-size: 20px; }
+  .vayo-support-form { grid-template-columns: 1fr; width: calc(100% - 34px); gap: 13px; margin: 18px auto 22px; }
+  .vayo-support-form .support-message-field { grid-column: auto; }
+  .vayo-support-form > .button { width: 100%; justify-content: center; }
+  .vayo-support-history,.vayo-support-footnote { width: calc(100% - 34px); }
+  .vayo-admin-support-list { padding-inline: 15px; }
+  .vayo-admin-support-top { flex-direction: column; }
+}
