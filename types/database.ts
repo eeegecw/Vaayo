@@ -131,6 +131,12 @@ export type Database = {
         Update: { id?: string; user_id?: string; label?: string; address?: string; created_at?: string }
         Relationships: [{ foreignKeyName: "saved_locations_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
       }
+      driver_profiles: {
+        Row: { user_id: string; photo_url: string | null; experience_years: number; bio: string | null; updated_at: string }
+        Insert: { user_id: string; photo_url?: string | null; experience_years?: number; bio?: string | null; updated_at?: string }
+        Update: { user_id?: string; photo_url?: string | null; experience_years?: number; bio?: string | null; updated_at?: string }
+        Relationships: [{ foreignKeyName: "driver_profiles_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] }]
+      }
       support_requests: {
         Row: { id: string; customer_id: string; booking_id: string | null; request_type: string; subject: string; message: string; reason: string | null; status: string; admin_note: string | null; created_at: string; updated_at: string }
         Insert: { id?: string; customer_id: string; booking_id?: string | null; request_type: string; subject: string; message: string; reason?: string | null; status?: string; admin_note?: string | null; created_at?: string; updated_at?: string }
