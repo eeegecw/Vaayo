@@ -356,14 +356,29 @@ export default function VayoApp() {
   async function submitDriverApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice("");
     if (!user || !supabase) { setAuthOpen(true); return; }
-    if (!appName.trim() || !licenseNumber.trim()) { setNotice("Please complete both fields."); return; }
+    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
+    if (!appName.trim() || !licenseNumber.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+      setNotice("Enter your full name, driving licence number and a valid phone number (10–15 digits).");
+      return;
+    }
     setApplicationBusy(true);
+    const { error: contactError } = await supabase.rpc("update_customer_contact", {
+      p_full_name: appName.trim(),
+      p_phone: normalizedPhone,
+    });
+    if (contactError) {
+      setApplicationBusy(false);
+      setNotice(`Could not save your contact number: ${contactError.message}`);
+      return;
+    }
+    setCustomerPhone(normalizedPhone);
+    setProfile((current) => current ? { ...current, full_name: appName.trim(), phone: normalizedPhone } : current);
     const { error } = await supabase.from("driver_applications").insert({
       user_id: user.id, full_name: appName.trim(), license_number: licenseNumber.trim(), status: "pending",
     });
     setApplicationBusy(false);
     if (error) setNotice(error.code === "23505" ? "You already have a driver application with us." : error.message);
-    else { setNotice("Application submitted. Our team will verify your documents and contact you."); await refreshDriverData(); }
+    else { setNotice("Application submitted. Our team will verify your details and contact you."); await refreshDriverData(); }
   }
 
   async function respondToQuote(bookingId: string, accept: boolean) {
@@ -920,7 +935,8 @@ export default function VayoApp() {
               <span><small>CALL VAYO FOR DRIVER ENQUIRIES</small><strong>9961441424</strong></span>
             </a>
             {application ? <><div className={`status ${application.status}`}>{prettyStatus(application.status)}</div><div className="notice"><ShieldCheck size={16}/> Your application is on file. You can use this page to check the review status. Approval is completed by the VAYO admin team.</div></> : <form onSubmit={submitDriverApplication}>
-              <div className="field"><label htmlFor="drivername">FULL NAME</label><input id="drivername" value={appName} onChange={(e) => setAppName(e.target.value)} placeholder="Name as on your licence" required/></div>
+              <div className="field"><label htmlFor="drivername">FULL NAME</label><input id="drivername" value={appName} onChange={(e) => setAppName(e.target.value)} placeholder="Name as on your licence" autoComplete="name" required/></div>
+              <div className="field"><label htmlFor="driverphone">PHONE NUMBER</label><input id="driverphone" type="tel" inputMode="tel" autoComplete="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Enter your phone number" maxLength={20} required/></div>
               <div className="field"><label htmlFor="licence">DRIVING LICENCE NUMBER</label><input id="licence" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} placeholder="Enter your licence number" required/></div>
               <div className="notice"><ShieldCheck size={16}/> Do not upload document photos in this prototype. Secure document upload and verification will be added before pilot launch.</div>
               <button className="button button-dark" type="submit" disabled={applicationBusy}>{applicationBusy ? <Loader2 size={14} className="spinner"/> : null} Submit driver application <ArrowRight size={14}/></button>
