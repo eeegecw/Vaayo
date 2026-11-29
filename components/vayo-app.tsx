@@ -17,7 +17,11 @@ type Role = "customer" | "driver" | "admin";
 type View = "home" | "bookings" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
-type Booking = Omit<Tables<"bookings">, "service_type"> & { service_type: ServiceType };
+type Booking = Omit<Tables<"bookings">, "service_type"> & {
+  service_type: ServiceType;
+  customer: Pick<Tables<"profiles">, "full_name" | "phone"> | null;
+  assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone"> | null;
+};
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
 
@@ -29,6 +33,34 @@ const services: { id: ServiceType; title: string; description: string }[] = [
 
 const prettyStatus = (status: string) => status.replaceAll("_", " ");
 const rupees = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
+const formatDateTime = (value: string | null, fallback: string) => {
+  if (!value) return fallback;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+};
+const formatDate = (value: string | null, fallback: string) => {
+  if (!value) return fallback;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+  }).format(date);
+};
+const formatTime = (value: string | null, fallback: string) => {
+  if (!value) return fallback;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    timeStyle: "short",
+  }).format(date);
+};
 
 export default function VayoApp() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
@@ -188,7 +220,7 @@ export default function VayoApp() {
     if (!supabase || !user) return;
     setLoadingBookings(true);
     const { data, error } = await supabase.from("bookings")
-      .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,created_at")
+      .select("id,customer_id,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
       .order("created_at", { ascending: false }).limit(100);
     if (error) setNotice(error.message);
     else setBookings((data ?? []) as Booking[]);
@@ -874,8 +906,93 @@ export default function VayoApp() {
           {profile?.role !== "admin" ? <div className="application-card"><span className="empty-icon"><ShieldCheck size={22}/></span><h2>Admin access required</h2><p>This area is restricted to authorized VAYO administrators. Admin role must be granted securely in the Supabase database.</p></div> : <>
             <div className="page-heading"><div><div className="eyebrow">Operations control</div><h1>Admin dashboard</h1><p className="section-sub">Review requests, set fares and approve driver partners.</p></div><button className="button button-outline" onClick={() => { void refreshBookings(); void refreshAdminData(); }}>Refresh data</button></div>
             <div className="dashboard-grid"><div className="stat-card"><ClipboardList className="stat-icon" size={19}/><div className="stat-label">All bookings</div><div className="stat-value">{bookings.length}</div></div><div className="stat-card"><Clock3 className="stat-icon" size={19}/><div className="stat-label">New requests</div><div className="stat-value">{pendingCount}</div></div><div className="stat-card"><Users className="stat-icon" size={19}/><div className="stat-label">Verified drivers</div><div className="stat-value">{drivers.length}</div></div></div>
-            <div className="data-panel" style={{ marginBottom: 22 }}><div className="data-panel-head"><h3>Booking requests & fare control</h3><span className="section-sub">{revenueQuotes} fares quoted</span></div>
-              {bookings.length === 0 ? <div className="empty-state">No booking requests yet.</div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>STATUS</th><th>SET FARE (₹)</th><th>ASSIGN DRIVER</th></tr></thead><tbody>{bookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0,7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></td><td>{b.status === "requested" ? <div className="inline-control"><input aria-label="Fare in rupees" type="number" min="1" placeholder="Amount" value={quoteDrafts[b.id] ?? ""} onChange={(e) => setQuoteDrafts({ ...quoteDrafts, [b.id]: e.target.value })}/><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void updateQuote(b)}>Quote</button></div> : b.quoted_fare !== null ? rupees(b.quoted_fare) : "—"}</td><td>{b.status === "confirmed" ? <div className="inline-control"><select aria-label="Select driver" value={assignDrafts[b.id] ?? ""} onChange={(e) => setAssignDrafts({ ...assignDrafts, [b.id]: e.target.value })}><option value="">Choose driver</option>{drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name || d.phone || d.id.slice(0,6)}</option>)}</select><button className="small-button" disabled={adminBusyId === b.id || drivers.length === 0} onClick={() => void assignDriver(b)}>Assign</button></div> : b.driver_id ? "Assigned" : "—"}</td></tr>)}</tbody></table></div>}
+            <div className="data-panel" style={{ marginBottom: 22 }}>
+              <div className="data-panel-head">
+                <h3>Booking requests & fare control</h3>
+                <span className="section-sub">{revenueQuotes} fares quoted · {pendingCount} awaiting fare</span>
+              </div>
+              {bookings.length === 0 ? <div className="empty-state">No booking requests yet.</div> : (
+                <div className="table-wrap">
+                  <table className="admin-bookings-table" style={{ minWidth: 1260 }} aria-label="Booking requests and fare control">
+                    <thead>
+                      <tr>
+                        <th>BOOKING / RECEIVED</th>
+                        <th>CUSTOMER</th>
+                        <th>SERVICE</th>
+                        <th>JOURNEY</th>
+                        <th>SCHEDULED DATE / TIME</th>
+                        <th>DURATION</th>
+                        <th>STATUS</th>
+                        <th>SET FARE (₹)</th>
+                        <th>DRIVER</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bookings.map((b) => (
+                        <tr key={b.id}>
+                          <td>
+                            <div style={{ fontWeight: 800, color: "var(--ink)" }}>#{b.id.slice(0, 7).toUpperCase()}</div>
+                            <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Received {formatDateTime(b.created_at, "Unknown")}</div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 700, color: "var(--ink)" }}>{b.customer?.full_name || "Customer details unavailable"}</div>
+                            {b.customer?.phone ? (
+                              <a href={`tel:${b.customer.phone}`} style={{ display: "inline-block", marginTop: 5, color: "var(--muted)", textDecoration: "none" }}>
+                                <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                                {b.customer.phone}
+                              </a>
+                            ) : <div style={{ marginTop: 5, fontSize: 10, color: "var(--muted)" }}>Phone not provided</div>}
+                          </td>
+                          <td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}</td>
+                          <td>
+                            <div style={{ fontWeight: 600 }}>{b.pickup}</div>
+                            <div style={{ marginTop: 4, color: "var(--muted)" }}>→ {b.destination || "Flexible / not specified"}</div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 700 }}>{formatDate(b.scheduled_at, "AS SOON AS POSSIBLE")}</div>
+                            <div style={{ marginTop: 4, fontSize: 10, color: "var(--muted)" }}>{formatTime(b.scheduled_at, "No fixed time")}</div>
+                          </td>
+                          <td>
+                            {b.service_type === "hourly"
+                              ? (b.duration_hours ? `${b.duration_hours} hour${b.duration_hours === 1 ? "" : "s"}` : "Not specified")
+                              : b.service_type === "full_day" ? "Full day" : "Single journey"}
+                          </td>
+                          <td><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></td>
+                          <td>
+                            {b.status === "requested" ? (
+                              <div className="inline-control">
+                                <input aria-label={`Fare in rupees for booking ${b.id.slice(0, 7)}`} type="number" min="1" placeholder="Amount" value={quoteDrafts[b.id] ?? ""} onChange={(e) => setQuoteDrafts({ ...quoteDrafts, [b.id]: e.target.value })} />
+                                <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void updateQuote(b)}>Quote</button>
+                              </div>
+                            ) : b.quoted_fare !== null ? rupees(b.quoted_fare) : "—"}
+                          </td>
+                          <td>
+                            {b.driver_id ? (
+                              <>
+                                <div style={{ fontWeight: 700 }}>{b.assigned_driver?.full_name || "Assigned"}</div>
+                                {b.assigned_driver?.phone ? (
+                                  <a href={`tel:${b.assigned_driver.phone}`} style={{ display: "inline-block", marginTop: 4, color: "var(--muted)", textDecoration: "none" }}>
+                                    <Phone size={11} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                                    {b.assigned_driver.phone}
+                                  </a>
+                                ) : null}
+                              </>
+                            ) : b.status === "confirmed" ? (
+                              <div className="inline-control">
+                                <select aria-label={`Select driver for booking ${b.id.slice(0, 7)}`} value={assignDrafts[b.id] ?? ""} onChange={(e) => setAssignDrafts({ ...assignDrafts, [b.id]: e.target.value })}>
+                                  <option value="">Choose driver</option>
+                                  {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name || d.phone || d.id.slice(0, 6)}</option>)}
+                                </select>
+                                <button className="small-button" disabled={adminBusyId === b.id || drivers.length === 0} onClick={() => void assignDriver(b)}>Assign</button>
+                              </div>
+                            ) : "Not assigned"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
             <div className="data-panel"><div className="data-panel-head"><h3>Driver applications</h3><span className="status pending">{applications.length} pending</span></div>
               {applications.length === 0 ? <div className="empty-state">No pending driver applications.</div> : <div className="table-wrap"><table><thead><tr><th>APPLICANT</th><th>LICENCE NUMBER</th><th>SUBMITTED</th><th>REVIEW</th></tr></thead><tbody>{applications.map((a) => <tr key={a.id}><td>{a.full_name}</td><td>{a.license_number}</td><td>{new Date(a.created_at).toLocaleDateString("en-IN")}</td><td><div className="inline-control"><button className="small-button" disabled={adminBusyId === a.id} onClick={() => void reviewApplication(a.id, true)}>Approve</button><button className="small-button" style={{ background: "#eee", color: "#555" }} disabled={adminBusyId === a.id} onClick={() => void reviewApplication(a.id, false)}>Reject</button></div></td></tr>)}</tbody></table></div>}
