@@ -131,6 +131,12 @@ export type Database = {
         Update: { id?: string; user_id?: string; label?: string; address?: string; created_at?: string }
         Relationships: [{ foreignKeyName: "saved_locations_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
       }
+      vayo_pricing_settings: {
+        Row: { id: boolean; one_way_base_fare: number; per_km_rate: number; hourly_rate: number; full_day_rate: number; minimum_fare: number; updated_at: string }
+        Insert: { id?: boolean; one_way_base_fare?: number; per_km_rate?: number; hourly_rate?: number; full_day_rate?: number; minimum_fare?: number; updated_at?: string }
+        Update: { id?: boolean; one_way_base_fare?: number; per_km_rate?: number; hourly_rate?: number; full_day_rate?: number; minimum_fare?: number; updated_at?: string }
+        Relationships: []
+      }
       driver_profiles: {
         Row: { user_id: string; photo_url: string | null; experience_years: number; bio: string | null; updated_at: string }
         Insert: { user_id: string; photo_url?: string | null; experience_years?: number; bio?: string | null; updated_at?: string }
