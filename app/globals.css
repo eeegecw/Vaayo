@@ -4130,10 +4130,14 @@ td { color: #38303d; }
 @keyframes vayo-cursor-wheel-spin {
   to { transform: rotate(360deg); }
 }
-.vayo-custom-cursor.is-near-convertible .cursor-wheel-rotor {
+.vayo-custom-cursor svg {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.vayo-custom-cursor.is-near-convertible svg {
   animation: vayo-cursor-wheel-spin .75s linear infinite;
 }
-.vayo-custom-cursor.is-click-spinning .cursor-wheel-rotor {
+.vayo-custom-cursor.is-click-spinning svg {
   animation: vayo-cursor-wheel-spin .55s ease-out 1;
 }
 
@@ -4174,7 +4178,7 @@ td { color: #38303d; }
 .vayo-custom-cursor.is-pressed {
   filter: drop-shadow(0 1px 2px rgba(48, 31, 57, .26));
 }
-.vayo-custom-cursor.is-pressed svg { transform: scale(.88); }
+.vayo-custom-cursor.is-pressed { opacity: .92; }
 
 @media (hover: hover) and (pointer: fine) {
   html.vayo-custom-cursor-enabled,
@@ -4191,7 +4195,7 @@ td { color: #38303d; }
 
 @media (prefers-reduced-motion: reduce) {
   .vayo-custom-cursor { transition: none; }
-  .vayo-custom-cursor.is-pressed svg { transform: none; }
+  .vayo-custom-cursor.is-pressed { opacity: 1; }
 }
 
 @media (hover: none), (pointer: coarse) {
