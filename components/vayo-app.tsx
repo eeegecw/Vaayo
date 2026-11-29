@@ -915,6 +915,10 @@ export default function VayoApp() {
           <div className="page-heading"><div><div className="eyebrow">Partner with VAYO</div><h1>Driver desk</h1><p className="section-sub">Manage your driver application and assigned trips.</p></div><span className="status approved">{profile?.role === "driver" ? "Verified partner" : "Driver application"}</span></div>
           {profile?.role !== "driver" ? <div className="application-card">
             <div className="service-icon"><CarFront size={21}/></div><h2>Drive with VAYO</h2><p>Apply to become a VAYO driver in Mananthavady. Our team will verify your identity and driving documents before activating your driver account.</p>
+            <a className="help-contact-card" href="tel:9961441424" aria-label="Call VAYO at 9961441424">
+              <span className="help-contact-icon"><Phone size={15}/></span>
+              <span><small>CALL VAYO FOR DRIVER ENQUIRIES</small><strong>9961441424</strong></span>
+            </a>
             {application ? <><div className={`status ${application.status}`}>{prettyStatus(application.status)}</div><div className="notice"><ShieldCheck size={16}/> Your application is on file. You can use this page to check the review status. Approval is completed by the VAYO admin team.</div></> : <form onSubmit={submitDriverApplication}>
               <div className="field"><label htmlFor="drivername">FULL NAME</label><input id="drivername" value={appName} onChange={(e) => setAppName(e.target.value)} placeholder="Name as on your licence" required/></div>
               <div className="field"><label htmlFor="licence">DRIVING LICENCE NUMBER</label><input id="licence" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} placeholder="Enter your licence number" required/></div>
