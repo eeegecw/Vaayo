@@ -4756,3 +4756,13 @@ td { color: #38303d; }
     white-space: normal !important;
   }
 }
+
+/* Spin the convertible's wheel spokes while the pointer is over the car. */
+@keyframes poster-wheel-rotate {
+  to { transform: rotate(360deg); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .poster-car-scene:hover .poster-wheel-spin {
+    animation: poster-wheel-rotate .7s linear infinite;
+  }
+}
