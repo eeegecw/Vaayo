@@ -80,6 +80,8 @@ export default function VayoApp() {
   const [authMessage, setAuthMessage] = useState("");
   const [authError, setAuthError] = useState("");
   const [service, setService] = useState<ServiceType>("one_way");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
   const [pickup, setPickup] = useState("Mananthavady");
   const [destination, setDestination] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
@@ -197,6 +199,8 @@ export default function VayoApp() {
       id: currentUser.id, full_name: null, phone: currentUser.phone ?? null, role: "customer" as Role,
     };
     setProfile(nextProfile);
+    setCustomerName(nextProfile.full_name ?? (typeof currentUser.user_metadata?.full_name === "string" ? currentUser.user_metadata.full_name : ""));
+    setCustomerPhone(nextProfile.phone ?? currentUser.phone ?? "");
     if (nextProfile.role === "admin") setView("admin");
     else if (nextProfile.role === "driver") setView("driver");
     else setView("home");
@@ -317,10 +321,23 @@ export default function VayoApp() {
     event.preventDefault(); setNotice("");
     if (!user) { setAuthOpen(true); setAuthMode("signin"); setAuthError("Sign in with your email and password to request a driver."); return; }
     if (!supabase) return;
+    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
+    if (!customerName.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+      setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed)."); return;
+    }
     if (!pickup.trim() || (service === "one_way" && !destination.trim())) {
       setNotice("Please enter your pickup and destination."); return;
     }
     setBookingBusy(true);
+    const { error: profileError } = await supabase.from("profiles").update({
+      full_name: customerName.trim(), phone: normalizedPhone,
+    }).eq("id", user.id);
+    if (profileError) {
+      setBookingBusy(false);
+      setNotice(`Could not save your contact details: ${profileError.message}`);
+      return;
+    }
+    setProfile((current) => current ? { ...current, full_name: customerName.trim(), phone: normalizedPhone } : current);
     const { error } = await supabase.from("bookings").insert({
       customer_id: user.id, service_type: service, pickup: pickup.trim(),
       destination: destination.trim() || null,
@@ -825,6 +842,10 @@ export default function VayoApp() {
                   {services.map((item, index) => <button type="button" key={item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
                     {index === 0 ? <Navigation size={16}/> : index === 1 ? <Clock3 size={16}/> : <CalendarClock size={16}/>}<strong>{item.title}</strong>
                   </button>)}
+                </div>
+                <div className="field-grid">
+                  <div className="field"><label htmlFor="customer-name">NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
+                  <div className="field"><label htmlFor="customer-phone">PHONE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="+91 98765 43210" pattern="\\+?[0-9\\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
                 <div className="field-grid">
                   <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
