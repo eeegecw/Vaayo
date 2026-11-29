@@ -9,7 +9,7 @@ import {
   ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle,
   CheckCircle2, Clock3, KeyRound, Loader2, Menu,
   Navigation, ShieldCheck, Users, Wallet, X,
-  ClipboardList, AlertCircle, Phone, Mail
+  ClipboardList, AlertCircle, Phone, Mail, FileText
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -136,6 +136,15 @@ export default function VayoApp() {
   const [supportReason, setSupportReason] = useState("");
   const [supportBusy, setSupportBusy] = useState(false);
   const [supportNotes, setSupportNotes] = useState<Record<string, string>>({});
+  const [selectedReceipt, setSelectedReceipt] = useState<Booking | null>(null);
+
+  useEffect(() => {
+    if (!selectedReceipt) return;
+    const handleAfterPrint = () => setSelectedReceipt(null);
+    window.addEventListener("afterprint", handleAfterPrint);
+    const timer = window.setTimeout(() => window.print(), 180);
+    return () => { window.clearTimeout(timer); window.removeEventListener("afterprint", handleAfterPrint); };
+  }, [selectedReceipt]);
 
   useEffect(() => {
     if (!menuOpen && !desktopMenuOpen) return;
@@ -1110,7 +1119,7 @@ export default function VayoApp() {
             <div className="stat-card"><CheckCircle2 className="stat-icon" size={19}/><div className="stat-label">Quoted fares</div><div className="stat-value">{myBookings.filter((b) => b.quoted_fare !== null).length}</div></div>
           </div>
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
-            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}</td></tr>)}</tbody></table></div>}
+            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
           </div>
           <section className="data-panel vayo-support-panel">
             <div className="data-panel-head"><div><h3>Need help with a booking?</h3><span className="section-sub">Contact VAYO support or request a cancellation.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> PRIVATE SUPPORT</span></div>
@@ -1442,6 +1451,29 @@ export default function VayoApp() {
           <div className="footer-showcase-wordmark" aria-hidden="true">VAYO</div>
         </div>
       </footer>
+
+      {selectedReceipt && (
+        <div className="vayo-receipt-print-root">
+          <article className="vayo-digital-receipt">
+            <header className="vayo-receipt-header">
+              <div className="vayo-receipt-brand">VAYO<span>.</span></div>
+              <div className="vayo-receipt-paid">TRIP COMPLETED</div>
+              <p>Thank you for travelling with VAYO</p>
+            </header>
+            <div className="vayo-receipt-title"><div><small>DIGITAL TRIP RECEIPT</small><h1>Journey receipt</h1></div><div className="vayo-receipt-id">BOOKING ID<strong>#{selectedReceipt.id.slice(0, 7).toUpperCase()}</strong></div></div>
+            <div className="vayo-receipt-grid">
+              <div><small>PASSENGER</small><strong>{selectedReceipt.customer?.[0]?.full_name || profile?.full_name || "VAYO customer"}</strong></div>
+              <div><small>DRIVER</small><strong>{selectedReceipt.assigned_driver?.[0]?.full_name || "Driver details unavailable"}</strong></div>
+              <div><small>SERVICE</small><strong>{services.find((s) => s.id === selectedReceipt.service_type)?.title ?? selectedReceipt.service_type}{selectedReceipt.duration_hours ? ` · ${selectedReceipt.duration_hours} hours` : ""}</strong></div>
+              <div><small>TRIP DATE</small><strong>{formatDateTime(selectedReceipt.scheduled_at, "On-demand booking")}</strong></div>
+            </div>
+            <div className="vayo-receipt-route"><small>JOURNEY DETAILS</small><div><span>FROM</span><strong>{selectedReceipt.pickup}</strong></div><div><span>TO</span><strong>{selectedReceipt.destination || "Flexible destination"}</strong></div></div>
+            <div className="vayo-receipt-total"><div><small>TOTAL TRIP FARE</small><strong>{selectedReceipt.quoted_fare !== null ? rupees(Number(selectedReceipt.quoted_fare)) : "Fare not recorded"}</strong></div><span>PAID / COMPLETED SERVICE</span></div>
+            <footer className="vayo-receipt-footer"><strong>VAYO</strong><span>Move with confidence.</span><small>Receipt generated on {formatDateTime(new Date().toISOString(), "Today")}. This is a digital trip receipt for your records.</small></footer>
+            <div className="vayo-receipt-screen-actions"><button className="button button-dark" onClick={() => window.print()}><FileText size={14}/> Print / Save as PDF</button><button className="small-button" onClick={() => setSelectedReceipt(null)}>Close</button></div>
+          </article>
+        </div>
+      )}
 
       {authOpen && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthOpen(false); }}>
         <div className="modal">
