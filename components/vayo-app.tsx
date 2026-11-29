@@ -871,6 +871,10 @@ export default function VayoApp() {
                   <span className="help-card-label">FOR CUSTOMERS</span>
                   <h3>Looking for a driver?</h3>
                   <p>Send us your trip details and we’ll get back to you with a fare.</p>
+                  <a className="help-contact-card" href="tel:9961441424" aria-label="Call VAYO at 9961441424">
+                    <span className="help-contact-icon"><Phone size={15}/></span>
+                    <span><small>CALL US DIRECTLY</small><strong>9961441424</strong></span>
+                  </a>
                   <button onClick={() => document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Make a booking request <ArrowRight size={14}/></button>
                 </div>
               </article>
