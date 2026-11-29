@@ -112,6 +112,12 @@ create policy "profiles_read_self_or_admin"
   on public.profiles for select to authenticated
   using ((select auth.uid()) = id or (select private.is_admin()));
 
+drop policy if exists "profiles_update_self_or_admin" on public.profiles;
+create policy "profiles_update_self_or_admin"
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id or (select private.is_admin()))
+  with check ((select auth.uid()) = id or (select private.is_admin()));
+
 drop policy if exists "driver_applications_insert_own_pending" on public.driver_applications;
 create policy "driver_applications_insert_own_pending"
   on public.driver_applications for insert to authenticated
@@ -187,7 +193,7 @@ revoke all on public.profiles from anon, authenticated;
 revoke all on public.driver_applications from anon, authenticated;
 revoke all on public.bookings from anon, authenticated;
 
-grant select, update (role, full_name) on public.profiles to authenticated;
+grant select, update (role, full_name, phone) on public.profiles to authenticated;
 grant select, insert, update (status) on public.driver_applications to authenticated;
 grant select, insert, update (status, quoted_fare, fare_set_by, driver_id) on public.bookings to authenticated;
 
@@ -390,3 +396,67 @@ grant execute on function public.driver_update_booking_status(uuid, text) to aut
 -- update public.profiles p
 -- set role = 'admin'
 -- where p.id = (select u.id from auth.users u where u.email = 'you@example.com');
+
+
+-- Guard profile updates so customers can edit only their own contact fields,
+-- never their account role. Admin-only role changes remain supported.
+create or replace function private.guard_profile_update()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+begin
+  if not (select private.is_admin()) and new.role is distinct from old.role then
+    raise exception 'Only an administrator can change account roles';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function private.guard_profile_update() from public, anon, authenticated;
+grant execute on function private.guard_profile_update() to authenticated;
+
+drop trigger if exists guard_vayo_profile_update on public.profiles;
+create trigger guard_vayo_profile_update
+  before update on public.profiles
+  for each row execute procedure private.guard_profile_update();
+
+-- Authenticated customers can update their own name and phone through this
+-- SECURITY INVOKER RPC, with row-level security enforcing ownership.
+create or replace function public.update_customer_contact(
+  p_full_name text,
+  p_phone text
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Sign-in required';
+  end if;
+
+  if p_full_name is null
+     or length(btrim(p_full_name)) < 2
+     or length(btrim(p_full_name)) > 80 then
+    raise exception 'Enter a name between 2 and 80 characters';
+  end if;
+
+  if p_phone is null or p_phone !~ '^\\+?[0-9]{10,15}$' then
+    raise exception 'Enter a valid phone number with 10 to 15 digits';
+  end if;
+
+  update public.profiles
+  set full_name = btrim(p_full_name),
+      phone = p_phone
+  where id = (select auth.uid());
+
+  if not found then
+    raise exception 'Customer profile not found';
+  end if;
+end;
+$function$;
+
+revoke all on function public.update_customer_contact(text, text) from public, anon;
+grant execute on function public.update_customer_contact(text, text) to authenticated;
