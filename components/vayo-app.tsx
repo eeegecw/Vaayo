@@ -528,7 +528,7 @@ export default function VayoApp() {
   const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const monthKey = todayKey.slice(0, 7);
   const adminTodayBookings = bookings.filter((b) => b.created_at && new Date(b.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === todayKey).length;
-  const adminMonthCompleted = bookings.filter((b) => b.status === "completed" && b.created_at?.slice(0, 7) === monthKey);
+  const adminMonthCompleted = bookings.filter((b) => b.status === "completed" && b.created_at && new Date(b.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7) === monthKey);
   const adminMonthRevenue = adminMonthCompleted.reduce((sum, b) => sum + Number(b.quoted_fare ?? 0), 0);
   const adminActiveDrivers = new Set(bookings.filter((b) => b.driver_id && ["assigned", "in_progress"].includes(b.status)).map((b) => b.driver_id)).size;
   const adminCancelled = bookings.filter((b) => b.status === "cancelled").length;
