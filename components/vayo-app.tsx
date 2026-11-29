@@ -127,7 +127,8 @@ export default function VayoApp() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
   const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
-  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);\n  const [guestReviewDrafts, setGuestReviewDrafts] = useState<Record<string, { rating: number; text: string }>>({});
+  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
+  const [guestReviewDrafts, setGuestReviewDrafts] = useState<Record<string, { rating: number; text: string }>>({});
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
   const [notice, setNotice] = useState("");
