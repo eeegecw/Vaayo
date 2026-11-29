@@ -5056,3 +5056,102 @@ td { color: #38303d; }
 @media (prefers-reduced-motion: reduce) {
   .vayo-stats-section::before { display: none; }
 }
+
+
+/* Verified customer reviews */
+.vayo-reviews-section {
+  padding: clamp(48px, 6vw, 76px) 5.5vw;
+  background: #fbf8fc;
+  color: #251b2b;
+  border-bottom: 1px solid rgba(111, 80, 128, .12);
+}
+.vayo-reviews-heading { max-width: 720px; margin: 0 auto 30px; text-align: center; }
+.vayo-reviews-heading .eyebrow { justify-content: center; color: #80618f; }
+.vayo-reviews-heading h2 {
+  margin: 13px 0 10px;
+  color: #251b2b;
+  font: 400 clamp(32px, 3.6vw, 48px)/1 "Newsreader", Georgia, serif;
+  letter-spacing: -.045em;
+}
+.vayo-reviews-heading p { margin: 0; color: #796e80; font-size: 13px; line-height: 1.7; }
+.vayo-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: min(100%, 1320px);
+  margin: 0 auto;
+}
+.vayo-review-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 22px 23px 19px;
+  border: 1px solid #e8dfea;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff 0%, #f8f2fa 100%);
+  box-shadow: 0 9px 25px rgba(67, 44, 77, .055);
+}
+.vayo-review-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vayo-review-stars { display: inline-flex; gap: 2px; color: #d7cbdc; font-size: 16px; letter-spacing: .02em; }
+.vayo-review-stars .is-filled { color: #9a78ab; }
+.vayo-review-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #80618f;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.vayo-review-card > p {
+  flex: 1;
+  margin: 20px 0;
+  color: #514757;
+  font: 400 17px/1.48 "Newsreader", Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.vayo-review-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #eadfeb;
+  color: #8a7d90;
+  font-size: 9px;
+}
+.vayo-review-meta strong { color: #4c3b55; font-size: 10px; }
+.vayo-reviews-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 680px);
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px dashed #d8c9df;
+  border-radius: 14px;
+  color: #796e80;
+  background: rgba(255,255,255,.55);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+.vayo-reviews-empty svg { flex: 0 0 auto; color: #9875aa; }
+.vayo-review-form-panel { margin-top: 22px; }
+.vayo-review-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.vayo-review-form .field:last-of-type { grid-column: 1 / -1; }
+.vayo-review-form textarea { width: 100%; resize: vertical; }
+.vayo-review-form .button { justify-self: start; }
+@media (max-width: 850px) {
+  .vayo-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .vayo-reviews-section { padding: 40px 18px; }
+  .vayo-reviews-grid { grid-template-columns: 1fr; gap: 12px; }
+  .vayo-review-card { min-height: 160px; padding: 19px; }
+  .vayo-review-form { grid-template-columns: 1fr; }
+  .vayo-review-form .field:last-of-type { grid-column: auto; }
+  .vayo-review-form .button { width: 100%; }
+}
