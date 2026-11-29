@@ -440,7 +440,7 @@ export default function VayoApp() {
     if (!pricingConfigured || !pricingSettings) return null;
     const distance = Math.max(0, Number(estimateDistance) || 0);
     const raw = service === "one_way"
-      ? Math.max(distance, 20) * 10
+      ? Math.max(distance, 20) * pricingSettings.per_km_rate
       : service === "hourly"
         ? Number(durationHours) * pricingSettings.hourly_rate
         : Number(durationDays) * pricingSettings.full_day_rate;
@@ -1255,8 +1255,8 @@ export default function VayoApp() {
                 <div className="vayo-estimator">
                   <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>{service === "one_way" ? "₹10/km with a 20 km minimum. Fuel excluded." : "₹2,000 per day. Fuel excluded."}</p></div><Wallet size={20}/></div>
                   {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="0.1" max="1000" step="0.5" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
-                  {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × ₹10/km. Minimum charge: ₹200. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
-                  {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × ₹2,000/day. Fuel costs excluded.</p>}
+                  {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × {rupees(pricingSettings?.per_km_rate ?? 10)}/km. Minimum charge: {rupees(Math.max(20 * (pricingSettings?.per_km_rate ?? 10), pricingSettings?.minimum_fare ?? 0))}. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
+                  {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × {rupees(pricingSettings?.full_day_rate ?? 2000)}/day. Fuel costs excluded.</p>}
                   <div className="vayo-estimator-total">{estimatedFare !== null ? rupees(estimatedFare) : "Not configured yet"}</div>
                   <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the VAYO team after reviewing your request." : "VAYO admin needs to configure pricing rates before estimates can be shown."}</small>
                 </div>
