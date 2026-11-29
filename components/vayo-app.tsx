@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/types/database";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle,
+  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle, Bookmark, MapPin, Trash2,
   CheckCircle2, Clock3, KeyRound, Loader2, Menu,
   Navigation, ShieldCheck, Users, Wallet, X,
   ClipboardList, AlertCircle, Phone, Mail, FileText
@@ -27,6 +27,7 @@ type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
+type SavedLocation = { id: string; user_id: string; label: string; address: string; created_at: string };
 
 const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "one_way", title: "One-way", description: "A professional driver for a single journey." },
@@ -137,6 +138,10 @@ export default function VayoApp() {
   const [supportBusy, setSupportBusy] = useState(false);
   const [supportNotes, setSupportNotes] = useState<Record<string, string>>({});
   const [selectedReceipt, setSelectedReceipt] = useState<Booking | null>(null);
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
+  const [savedLocationLabel, setSavedLocationLabel] = useState("Home");
+  const [savedLocationAddress, setSavedLocationAddress] = useState("");
+  const [savedLocationBusy, setSavedLocationBusy] = useState(false);
 
   useEffect(() => {
     if (!selectedReceipt) return;
@@ -332,6 +337,32 @@ export default function VayoApp() {
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, [supabase, hydrateAccount]);
 
+  const refreshSavedLocations = useCallback(async () => {
+    if (!supabase || !user) { setSavedLocations([]); return; }
+    const { data, error } = await supabase.from("saved_locations").select("id,user_id,label,address,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+    if (!error) setSavedLocations((data ?? []) as SavedLocation[]);
+  }, [supabase, user]);
+
+  async function addSavedLocation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    const label = savedLocationLabel.trim(), address = savedLocationAddress.trim();
+    if (!label || address.length < 2) return;
+    if (savedLocations.length >= 20) { setNotice("You can save up to 20 locations."); return; }
+    setSavedLocationBusy(true);
+    const { error } = await supabase.from("saved_locations").insert({ user_id: user.id, label, address });
+    setSavedLocationBusy(false);
+    if (error) setNotice(error.message);
+    else { setNotice("Location saved to your VAYO account."); setSavedLocationAddress(""); await refreshSavedLocations(); }
+  }
+
+  async function deleteSavedLocation(locationId: string) {
+    if (!supabase || !user) return;
+    const { error } = await supabase.from("saved_locations").delete().eq("id", locationId).eq("user_id", user.id);
+    if (error) setNotice(error.message);
+    else { setSavedLocations((current) => current.filter((location) => location.id !== locationId)); setNotice("Saved location removed."); }
+  }
+
   const refreshBookings = useCallback(async () => {
     if (!supabase || !user) {
       setBookings([]);
@@ -394,9 +425,9 @@ export default function VayoApp() {
   useEffect(() => {
     if (!user) return;
     void refreshBookings();
-    if (profile?.role === "customer") void refreshDriverData();
+    if (profile?.role === "customer") { void refreshDriverData(); void refreshSavedLocations(); }
     if (profile?.role === "admin") void refreshAdminData();
-  }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData, refreshSupportRequests]);
+  }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData, refreshSupportRequests, refreshSavedLocations]);
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1062,7 +1093,8 @@ export default function VayoApp() {
                   <div className="field"><label htmlFor="customer-phone">PHONE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="9961441424" pattern="[+]?[0-9\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
                 <div className="field-grid">
-                  <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
+                                  {user && savedLocations.length > 0 && <div className="vayo-saved-quick"><div className="vayo-saved-quick-head"><Bookmark size={13}/> SAVED LOCATIONS <span>Tap to fill a trip field</span></div><div className="vayo-saved-chips">{savedLocations.map((location) => <div className="vayo-saved-chip" key={location.id}><strong>{location.label}</strong><span>{location.address}</span><button type="button" onClick={() => setPickup(location.address)}>Pickup</button><button type="button" onClick={() => setDestination(location.address)}>Drop</button></div>)}</div></div>}
+<div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
                   <div className="field"><label htmlFor="destination">DESTINATION {service !== "one_way" && "(OPTIONAL)"}</label><input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Where are you headed?" required={service === "one_way"}/></div>
                 </div>
                 {service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
@@ -1113,6 +1145,15 @@ export default function VayoApp() {
       {view === "bookings" && (
         <main className="page-content">
           <div className="page-heading"><div><div className="eyebrow">Your VAYO account</div><h1>My bookings</h1><p className="section-sub">Track requests, review fares and see your trip history.</p></div><button className="button button-dark" onClick={() => go("home")}>New booking <ArrowRight size={14}/></button></div>
+          <section className="data-panel vayo-saved-panel">
+            <div className="data-panel-head"><div><h3>Saved locations</h3><span className="section-sub">Keep Home, Work and favourite places ready for your next booking.</span></div><span className="vayo-review-verified"><Bookmark size={13}/> PRIVATE TO YOU</span></div>
+            <form className="vayo-saved-form" onSubmit={addSavedLocation}>
+              <div className="field"><label htmlFor="saved-location-label">LABEL</label><select id="saved-location-label" value={savedLocationLabel} onChange={(e) => setSavedLocationLabel(e.target.value)}><option>Home</option><option>Work</option><option>Favourite</option><option>Family</option><option>Other</option></select></div>
+              <div className="field"><label htmlFor="saved-location-address">LOCATION / FULL ADDRESS</label><input id="saved-location-address" value={savedLocationAddress} onChange={(e) => setSavedLocationAddress(e.target.value)} placeholder="Enter a place or complete address" minLength={2} maxLength={240} required /></div>
+              <button className="button button-dark" type="submit" disabled={savedLocationBusy || savedLocations.length >= 20}>{savedLocationBusy ? <Loader2 size={14} className="spinner"/> : <Bookmark size={14}/>} Save location</button>
+            </form>
+            <div className="vayo-saved-list">{savedLocations.length === 0 ? <p className="vayo-saved-empty">No saved places yet. Add your Home or Work address above.</p> : savedLocations.map((location) => <article className="vayo-saved-item" key={location.id}><span className="vayo-saved-icon"><MapPin size={17}/></span><div><strong>{location.label}</strong><p>{location.address}</p></div><button className="small-button vayo-saved-delete" onClick={() => void deleteSavedLocation(location.id)} aria-label={`Delete ${location.label}`} title="Remove saved location"><Trash2 size={13}/></button></article>)}</div>
+          </section>
           <div className="dashboard-grid">
             <div className="stat-card"><ClipboardList className="stat-icon" size={19}/><div className="stat-label">Total bookings</div><div className="stat-value">{myBookings.length}</div></div>
             <div className="stat-card"><Clock3 className="stat-icon" size={19}/><div className="stat-label">Awaiting fare</div><div className="stat-value">{myBookings.filter((b) => b.status === "requested").length}</div></div>
