@@ -356,8 +356,8 @@ export default function VayoApp() {
   async function submitDriverApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice("");
     if (!user || !supabase) { setAuthOpen(true); return; }
-    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
-    if (!appName.trim() || !licenseNumber.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+    const normalizedPhone = customerPhone.replace(/[\s()-]/g, "");
+    if (!appName.trim() || !licenseNumber.trim() || !/^\+?[0-9]{10,15}$/.test(normalizedPhone)) {
       setNotice("Enter your full name, driving licence number and a valid phone number (10–15 digits).");
       return;
     }
