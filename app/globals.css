@@ -4126,6 +4126,14 @@ td { color: #38303d; }
   will-change: transform, opacity;
 }
 .vayo-custom-cursor.is-visible { opacity: 1; }
+
+@keyframes vayo-cursor-wheel-spin {
+  to { transform: rotate(360deg); }
+}
+.vayo-custom-cursor.is-near-convertible svg {
+  animation: vayo-cursor-wheel-spin .75s linear infinite;
+}
+
 .vayo-custom-cursor svg {
   display: block;
   width: 100%;
