@@ -491,6 +491,9 @@ export default function VayoApp() {
 
     const x = Math.max(-1, Math.min(1, (event.clientX - (bounds.left + bounds.width / 2)) / (bounds.width / 2)));
     const y = Math.max(-1, Math.min(1, (event.clientY - (bounds.top + bounds.height / 2)) / (bounds.height / 2)));
+    stage.style.setProperty("--light-x", `${((x + 1) / 2) * 100}%`);
+    stage.style.setProperty("--light-y", `${((y + 1) / 2) * 100}%`);
+    stage.style.setProperty("--light-opacity", "1");
     const cars = stage.querySelectorAll<HTMLElement>(".footer-floating-car");
     const response = [
       { x: 17, y: 12 },
@@ -505,9 +508,11 @@ export default function VayoApp() {
     });
   }
 
-  function resetFooterPointer() {
-    const cars = document.querySelectorAll<HTMLElement>(".footer-showcase-stage .footer-floating-car");
-    cars.forEach((car) => {
+  function resetFooterPointer(event?: ReactPointerEvent<HTMLDivElement>) {
+    const stage = event?.currentTarget ?? document.querySelector<HTMLElement>(".footer-showcase-stage");
+    stage?.style.setProperty("--light-opacity", "0");
+    const cars = stage?.querySelectorAll<HTMLElement>(".footer-floating-car");
+    cars?.forEach((car) => {
       car.style.setProperty("--mouse-x", "0px");
       car.style.setProperty("--mouse-y", "0px");
     });
