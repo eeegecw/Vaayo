@@ -16,7 +16,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Role = "customer" | "driver" | "admin";
 type View = "home" | "bookings" | "tracking" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
-type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };
+type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null; tracking_token: string };
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
 
 type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
@@ -760,6 +760,22 @@ export default function VayoApp() {
     else { setNotice(approve ? "Driver approved." : "Application rejected."); await refreshAdminData(); }
   }
 
+  async function respondToGuestQuote(bookingId: string, trackingToken: string, accept: boolean) {
+    if (!supabase || !trackingToken) return;
+    setAdminBusyId(bookingId);
+    const { error } = await supabase.rpc("respond_to_guest_booking_quote", {
+      p_booking_id: bookingId, p_tracking_token: trackingToken, p_accept: accept,
+    });
+    if (error) {
+      setNotice(error.message);
+    } else {
+      setNotice(accept ? "Quote accepted. VAYO will confirm your driver details." : "Quote declined. Your request has been declined.");
+      const { data, error: refreshError } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens });
+      if (!refreshError) setGuestBookings((data ?? []) as GuestBookingProgress[]);
+    }
+    setAdminBusyId("");
+  }
+
   async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
     if (!supabase) return;
     setAdminBusyId(bookingId);
@@ -1345,6 +1361,8 @@ export default function VayoApp() {
                   <p className="section-sub">{b.scheduled_at ? formatDateTime(b.scheduled_at,"Scheduled") : "As soon as possible"} · Requested {formatDate(b.created_at,"Recently")}</p>
                   {!terminal && <div className="vayo-guest-progress">{stages.map((stage,index) => <div className={index <= current ? "vayo-progress-step done" : "vayo-progress-step"} key={stage}><span>{index < current ? "✓" : index + 1}</span><small>{labels[stage]}</small></div>)}</div>}
                   <div className="vayo-guest-booking-meta"><div><small>FARE</small><strong>{b.quoted_fare !== null ? rupees(Number(b.quoted_fare)) : "Awaiting quote"}</strong></div>{b.driver_name && <div><small>DRIVER</small><strong>{b.driver_name}</strong>{b.driver_phone && <a href={`tel:${b.driver_phone}`}>{b.driver_phone}</a>}</div>}</div>
+                  {b.status === "quoted" && b.quoted_fare !== null && <div className="vayo-guest-quote-actions"><p>VAYO has shared a fare quote. Would you like to accept it?</p><div><button className="button button-dark" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,true)}>{adminBusyId === b.id ? "Please wait…" : "Accept quote"}</button><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,false)}>Decline quote</button></div></div>}
+                  {b.status === "confirmed" && <p className="vayo-guest-confirmed-note">Your quote is accepted. VAYO is arranging the driver.</p>}
                 </article>;
               })}
             </div>}
