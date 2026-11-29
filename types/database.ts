@@ -145,6 +145,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_vayo_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: { completed_trips: number; registered_drivers: number; customers_served: number }[]
+      }
       admin_assign_driver: {
         Args: { p_booking_id: string; p_driver_id: string }
         Returns: undefined
