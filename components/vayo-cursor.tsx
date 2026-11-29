@@ -18,6 +18,9 @@ export default function VayoCursor() {
     let frame = 0;
     let lastX = -100;
     let lastY = -100;
+    let lastScrollY = window.scrollY;
+    let scrollRotation = 0;
+    const wheelRotator = cursor.querySelector<HTMLElement>(".cursor-wheel-scroll-rotator");
 
     const moveCursor = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -34,6 +37,15 @@ export default function VayoCursor() {
         cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
         cursor.classList.add("is-visible");
       });
+    };
+
+    const rotateWithScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY;
+      lastScrollY = currentScrollY;
+      // Downward scrolling turns the wheel clockwise; upward scrolling reverses it.
+      scrollRotation += scrollDelta * 0.65;
+      if (wheelRotator) wheelRotator.style.transform = `rotate(${scrollRotation}deg)`;
     };
 
     const pressCursor = (event: PointerEvent) => {
@@ -58,6 +70,7 @@ export default function VayoCursor() {
 
     cursor.addEventListener("animationend", finishClickSpin);
     window.addEventListener("pointermove", moveCursor, { passive: true });
+    window.addEventListener("scroll", rotateWithScroll, { passive: true });
     window.addEventListener("pointerdown", pressCursor);
     window.addEventListener("pointerup", releaseCursor);
     window.addEventListener("blur", hideCursor);
@@ -68,6 +81,7 @@ export default function VayoCursor() {
       if (frame) window.cancelAnimationFrame(frame);
       cursor.removeEventListener("animationend", finishClickSpin);
       window.removeEventListener("pointermove", moveCursor);
+      window.removeEventListener("scroll", rotateWithScroll);
       window.removeEventListener("pointerdown", pressCursor);
       window.removeEventListener("pointerup", releaseCursor);
       window.removeEventListener("blur", hideCursor);
@@ -79,7 +93,8 @@ export default function VayoCursor() {
 
   return (
     <div ref={cursorRef} className="vayo-custom-cursor" aria-hidden="true">
-      <svg viewBox="0 0 40 40" focusable="false">
+      <div className="cursor-wheel-scroll-rotator">
+        <svg viewBox="0 0 40 40" focusable="false">
         <g>
           <circle className="cursor-wheel-rim" cx="20" cy="20" r="16.2" />
           <circle className="cursor-wheel-inner-rim" cx="20" cy="20" r="12.7" />
@@ -89,7 +104,8 @@ export default function VayoCursor() {
           <circle className="cursor-wheel-bolt" cx="10.5" cy="25.4" r="1.15" />
           <circle className="cursor-wheel-bolt" cx="29.5" cy="25.4" r="1.15" />
         </g>
-      </svg>
+        </svg>
+      </div>
     </div>
   );
 }
