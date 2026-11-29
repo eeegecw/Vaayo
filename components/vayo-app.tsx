@@ -632,8 +632,8 @@ export default function VayoApp() {
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setNotice("");
     if (!supabase) { setNotice("Booking service is temporarily unavailable. Please call VAYO."); return; }
-    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
-    if (!customerName.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+    const normalizedPhone = customerPhone.replace(/[\s()-]/g, "");
+    if (!customerName.trim() || !/^\+?[0-9]{10,15}$/.test(normalizedPhone)) {
       setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed)."); return;
     }
     if (!pickup.trim() || (service === "one_way" && !destination.trim())) {
