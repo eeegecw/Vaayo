@@ -287,14 +287,14 @@ export default function VayoApp() {
   useEffect(() => {
     if (!supabase || !user) { setNotifications([]); return; }
     let active = true;
-    const client = supabase as any;
+    const client = supabase;
     const loadNotifications = async () => {
       const { data, error } = await client.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(30);
       if (active && !error) setNotifications((data ?? []) as AppNotification[]);
     };
     void loadNotifications();
     const channel = client.channel("vayo-notifications-" + user.id)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + user.id }, (payload: { new: AppNotification }) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + user.id }, (payload) => {
         if (active) setNotifications((current) => [payload.new, ...current].slice(0, 30));
       })
       .subscribe();
@@ -308,7 +308,7 @@ export default function VayoApp() {
     if (!item.read_at) {
       const readAt = new Date().toISOString();
       setNotifications((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: readAt } : entry));
-      await (supabase as any).from("notifications").update({ read_at: readAt }).eq("id", item.id).eq("user_id", user.id);
+      await supabase.from("notifications").update({ read_at: readAt }).eq("id", item.id).eq("user_id", user.id);
     }
     setNotificationsOpen(false);
     if (item.booking_id) go("bookings");
