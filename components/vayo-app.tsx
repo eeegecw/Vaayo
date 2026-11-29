@@ -16,8 +16,10 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Role = "customer" | "driver" | "admin";
 type View = "home" | "bookings" | "tracking" | "driver" | "admin";
 type ServiceType = "one_way" | "hourly" | "full_day";
+type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };
 type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "phone"> & { role: Role };
-type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };\ntype Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
+type GuestBookingProgress = { id: string; service_type: ServiceType; pickup: string; destination: string | null; scheduled_at: string | null; duration_hours: number | null; status: string; quoted_fare: number | null; created_at: string; driver_name: string | null; driver_phone: string | null };
+type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
   customer_id: string | null;
   guest_name: string | null;
   guest_phone: string | null;
@@ -122,7 +124,13 @@ export default function VayoApp() {
   const [pricingDraft, setPricingDraft] = useState({ one_way_base_fare: "0", per_km_rate: "10", hourly_rate: "0", full_day_rate: "0", minimum_fare: "0" });
   const [pricingBusy, setPricingBusy] = useState(false);
   const [estimateDistance, setEstimateDistance] = useState("20");
-  const [bookings, setBookings] = useState<Booking[]>([]);\n  const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);\n  const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);\n  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
+  const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
+  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
+  const [guestTrackingTokens, setGuestTrackingTokens] = useState<string[]>([]);
+  const [guestBookings, setGuestBookings] = useState<GuestBookingProgress[]>([]);
+  const [guestBookingsLoading, setGuestBookingsLoading] = useState(false);
   const [loadingBookings, setLoadingBookings] = useState(false);
   const bookingsRequestRef = useRef(0);
   const [notice, setNotice] = useState("");
@@ -278,6 +286,19 @@ export default function VayoApp() {
     // Keep the public home page as the default on load and token refresh.
     // Users open Driver desk or Admin explicitly from the navigation.
   }, [supabase]);
+
+  useEffect(() => {
+    try { const saved = window.localStorage.getItem("vayo_guest_booking_tokens_v1"); if (saved) { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) setGuestTrackingTokens(parsed.filter((v): v is string => typeof v === "string" && v.length >= 40 && v.length <= 200).slice(0, 50)); } } catch { /* Ignore unavailable or invalid local storage. */ }
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || guestTrackingTokens.length === 0) { setGuestBookings([]); return; }
+    let active = true;
+    const load = async () => { setGuestBookingsLoading(true); const { data, error } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens }); if (!active) return; if (!error) setGuestBookings((data ?? []) as GuestBookingProgress[]); setGuestBookingsLoading(false); };
+    void load();
+    const timer = window.setInterval(() => { void load(); }, 15000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [supabase, guestTrackingTokens]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -640,21 +661,29 @@ export default function VayoApp() {
       setNotice("Please enter your pickup and destination."); return;
     }
     setBookingBusy(true);
-    const trackingToken = Array.from(window.crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");\n    const { data: bookingId, error } = await supabase.rpc("create_guest_booking_with_tracking", {
+    const trackingToken = Array.from(window.crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { data: bookingId, error } = await supabase.rpc("create_guest_booking_with_tracking", {
       p_guest_name: customerName.trim(),
       p_guest_phone: normalizedPhone,
       p_service_type: service,
       p_pickup: pickup.trim(),
       p_destination: destination.trim() || null,
       p_scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
-      p_duration_hours: service === "hourly" ? Number(durationHours) : null,
+      p_duration_hours: service === "hourly" ? Number(durationHours) : service === "full_day" ? Number(durationDays) * 24 : null,
+      p_tracking_token: trackingToken,
     });
     setBookingBusy(false);
     if (error || !bookingId) {
       setNotice(error?.message ?? "We couldn't submit your request. Please try again.");
       return;
     }
-    setNotice("Booking request received! Your reference is #" + String(bookingId).slice(0, 7).toUpperCase() + ". VAYO will contact you on " + normalizedPhone + " after reviewing your request.");
+    const nextTokens = [trackingToken, ...guestTrackingTokens].slice(0, 50);
+    try { window.localStorage.setItem("vayo_guest_booking_tokens_v1", JSON.stringify(nextTokens)); } catch { setNotice("Booking created, but this browser could not save tracking access. Keep your booking reference: #" + String(bookingId).slice(0, 7).toUpperCase()); return; }
+    setGuestTrackingTokens(nextTokens);
+    const { data: progress } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: nextTokens });
+    setGuestBookings((progress ?? []) as GuestBookingProgress[]);
+    setView("tracking");
+    setNotice("Booking request received! Your reference is #" + String(bookingId).slice(0, 7).toUpperCase() + ". Your booking is saved on this device. VAYO will contact you on " + normalizedPhone + ".");
     setDestination(""); setScheduledAt(""); setDurationHours("2");
   }
 
@@ -780,7 +809,8 @@ export default function VayoApp() {
     setDesktopMenuOpen(null);
     setMobileExpanded(null);
     setNotice("");
-    if (next === "bookings") void refreshBookings();\n    if (next === "tracking") setGuestBookingsLoading(true);
+    if (next === "bookings") void refreshBookings();
+    if (next === "tracking") setGuestBookingsLoading(true);
     if (next === "admin") void refreshAdminData();
     if (next === "driver") void refreshBookings();
   }
@@ -883,11 +913,14 @@ export default function VayoApp() {
           <div className="nav-account">
             {user ? (
               <>
-                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>\n                {profile?.role === "admin" ? <button className="nav-login" onClick={() => go("admin")}>Admin desk</button> : profile?.role === "driver" ? <button className="nav-login" onClick={() => go("driver")}>Driver desk</button> : <button className="nav-login" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>}
+                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
+                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
+                {profile?.role === "admin" ? <button className="nav-login" onClick={() => go("admin")}>Admin desk</button> : profile?.role === "driver" ? <button className="nav-login" onClick={() => go("driver")}>Driver desk</button> : <button className="nav-login" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>}
                 <button className="nav-signup" onClick={signOut}>Sign out</button>
               </>
             ) : (
               <>
+                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
                 <button className="nav-login" onClick={() => openAuth("signin")}>Driver / Admin login</button>
                 <button className="nav-signup" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>
               </>
@@ -1302,7 +1335,7 @@ export default function VayoApp() {
         <main className="page-content">
           <div className="page-heading"><div><div className="eyebrow">This device</div><h1>My bookings</h1><p className="section-sub">Track the requests saved in this browser. Updates refresh automatically.</p></div><button className="button button-dark" onClick={() => goToHomeSection("book-driver")}>New booking <ArrowRight size={14}/></button></div>
           <div className="data-panel">
-            <div className="data-panel-head"><div><h3>Your booking progress</h3><span className="section-sub">Private device-based access · No customer login required</span></div><button className="small-button" onClick={() => { setGuestBookingsLoading(true); void supabase?.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens }).then(({data,error}) => { if (!error) setGuestBookings((data ?? []) as GuestBookingProgress[]); setGuestBookingsLoading(false); }); }}>Refresh</button></div>
+            <div className="data-panel-head"><div><h3>Your booking progress</h3><span className="section-sub">Private device-based access · No customer login required</span></div><div className="inline-control"><button className="small-button" onClick={() => { setGuestBookingsLoading(true); void supabase?.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens }).then(({data,error}) => { if (!error) setGuestBookings((data ?? []) as GuestBookingProgress[]); setGuestBookingsLoading(false); }); }}>Refresh</button><button className="small-button" style={{background:"#eee",color:"#555"}} onClick={() => { setGuestTrackingTokens([]); setGuestBookings([]); try { localStorage.removeItem("vayo_guest_booking_tokens_v1"); } catch {} }}>Clear this device</button></div></div>
             {guestBookingsLoading && guestBookings.length === 0 ? <div className="empty-state"><Loader2 size={20} className="spinner"/><p>Loading your bookings…</p></div> : guestBookings.length === 0 ? <div className="empty-state"><CarFront size={22}/><p>No bookings saved on this device yet.</p><button className="small-button" onClick={() => goToHomeSection("book-driver")}>Request a driver</button></div> : <div className="vayo-guest-booking-list">
               {guestBookings.map((b) => {
                 const stages = ["requested", "quoted", "confirmed", "assigned", "in_progress", "completed"];
@@ -1315,7 +1348,6 @@ export default function VayoApp() {
                   <p className="section-sub">{b.scheduled_at ? formatDateTime(b.scheduled_at,"Scheduled") : "As soon as possible"} · Requested {formatDate(b.created_at,"Recently")}</p>
                   {!terminal && <div className="vayo-guest-progress">{stages.map((stage,index) => <div className={index <= current ? "vayo-progress-step done" : "vayo-progress-step"} key={stage}><span>{index < current ? "✓" : index + 1}</span><small>{labels[stage]}</small></div>)}</div>}
                   <div className="vayo-guest-booking-meta"><div><small>FARE</small><strong>{b.quoted_fare !== null ? rupees(Number(b.quoted_fare)) : "Awaiting quote"}</strong></div>{b.driver_name && <div><small>DRIVER</small><strong>{b.driver_name}</strong>{b.driver_phone && <a href={`tel:${b.driver_phone}`}>{b.driver_phone}</a>}</div>}</div>
-                  <button className="small-button vayo-remove-booking" onClick={() => { const remaining = guestTrackingTokens.filter((token) => token !== (b as GuestBookingProgress & { _token?: string })._token); const visibleIds = new Set(guestBookings.filter((x) => x.id !== b.id).map((x) => x.id)); if (visibleIds.size === 0) { const updated = guestTrackingTokens.filter((_,i) => i !== guestBookings.findIndex((x) => x.id === b.id)); setGuestTrackingTokens(updated); try { localStorage.setItem("vayo_guest_booking_tokens_v1", JSON.stringify(updated)); } catch {} setGuestBookings((items) => items.filter((x) => x.id !== b.id)); } else { setGuestBookings((items) => items.filter((x) => x.id !== b.id)); }}>Remove from this device</button>
                 </article>;
               })}
             </div>}
