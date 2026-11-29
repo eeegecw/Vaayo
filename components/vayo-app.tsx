@@ -23,7 +23,7 @@ type Booking = Omit<Tables<"bookings">, "service_type"> & {
   assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone">[];
 };
 type DriverApplication = Tables<"driver_applications">;
-type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
+type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;\ntype DriverDirectoryEntry = { user_id: string; full_name: string | null; phone: string | null; photo_url: string | null; experience_years: number; bio: string | null; rating: number; review_count: number; verified: boolean };
 type PublicStats = { completed_trips: number; registered_drivers: number; customers_served: number };
 type CustomerReview = { id: string; booking_id: string; rating: number; review_text: string; created_at: string };
 type SupportRequest = Tables<"support_requests">;
@@ -146,7 +146,7 @@ export default function VayoApp() {
   const [analyticsDays, setAnalyticsDays] = useState(30);
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [analyticsError, setAnalyticsError] = useState("");
+  const [analyticsError, setAnalyticsError] = useState("");\n  const [driverDirectory, setDriverDirectory] = useState<DriverDirectoryEntry[]>([]);\n  const [driverPhotoUrl, setDriverPhotoUrl] = useState("");\n  const [driverExperience, setDriverExperience] = useState("0");\n  const [driverBio, setDriverBio] = useState("");\n  const [driverProfileBusy, setDriverProfileBusy] = useState(false);
 
   useEffect(() => {
     if (!selectedReceipt) return;
@@ -341,6 +341,33 @@ export default function VayoApp() {
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, [supabase, hydrateAccount]);
+
+  useEffect(() => {
+    if (!supabase || !user || view !== "bookings") return;
+    let active = true;
+    supabase.from("vayo_driver_directory").select("user_id,full_name,phone,photo_url,experience_years,bio,rating,review_count,verified").order("full_name")
+      .then(({ data, error }) => { if (active && !error) setDriverDirectory((data ?? []) as DriverDirectoryEntry[]); });
+    return () => { active = false; };
+  }, [supabase, user, view]);
+
+  useEffect(() => {
+    if (!supabase || !user || profile?.role !== "driver") return;
+    supabase.from("driver_profiles").select("photo_url,experience_years,bio").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => { setDriverPhotoUrl(data?.photo_url ?? ""); setDriverExperience(String(data?.experience_years ?? 0)); setDriverBio(data?.bio ?? ""); });
+  }, [supabase, user, profile?.role]);
+
+  async function saveDriverProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user || profile?.role !== "driver") return;
+    setDriverProfileBusy(true);
+    const { error } = await supabase.from("driver_profiles").upsert({
+      user_id: user.id, photo_url: driverPhotoUrl.trim() || null,
+      experience_years: Math.max(0, Math.min(60, Number(driverExperience) || 0)),
+      bio: driverBio.trim() || null, updated_at: new Date().toISOString(),
+    });
+    setDriverProfileBusy(false);
+    setNotice(error ? error.message : "Your driver profile has been updated.");
+  }
 
   const refreshSavedLocations = useCallback(async () => {
     if (!supabase || !user) { setSavedLocations([]); return; }
@@ -1163,6 +1190,17 @@ export default function VayoApp() {
       {view === "bookings" && (
         <main className="page-content">
           <div className="page-heading"><div><div className="eyebrow">Your VAYO account</div><h1>My bookings</h1><p className="section-sub">Track requests, review fares and see your trip history.</p></div><button className="button button-dark" onClick={() => go("home")}>New booking <ArrowRight size={14}/></button></div>
+          <section className="data-panel vayo-driver-directory">
+            <div className="data-panel-head"><div><h3>Meet our drivers</h3><span className="section-sub">Verified VAYO driver partners, with experience and customer ratings.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED PARTNERS</span></div>
+            {driverDirectory.length === 0 ? <div className="empty-state">No verified driver profiles are available yet.</div> : <div className="vayo-driver-grid">{driverDirectory.map((driver) => <article className="vayo-driver-card" key={driver.user_id}>
+              <div className="vayo-driver-avatar">{driver.photo_url ? <img src={driver.photo_url} alt={driver.full_name || "VAYO driver"} /> : <span>{(driver.full_name || "V").trim().charAt(0).toUpperCase()}</span>}</div>
+              <div className="vayo-driver-main"><div className="vayo-driver-name">{driver.full_name || "VAYO driver"} <span className="vayo-driver-verified"><ShieldCheck size={12}/> Verified</span></div>
+                <div className="vayo-driver-meta"><span>{driver.experience_years} years experience</span><span>★ {Number(driver.rating).toFixed(1)} ({driver.review_count} reviews)</span></div>
+                {driver.bio && <p>{driver.bio}</p>}
+              </div>
+              <div className="vayo-driver-contact">{driver.phone && <><a href={`tel:${driver.phone}`}><Phone size={13}/> Call</a><a href={`https://wa.me/${driver.phone.replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer"><MessageCircle size={13}/> WhatsApp</a></>}</div>
+            </article>)}</div>}
+          </section>
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
             {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? ` · ${b.duration_hours}h` : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
           </div>
@@ -1225,6 +1263,15 @@ export default function VayoApp() {
               <button className="button button-dark" type="submit" disabled={applicationBusy}>{applicationBusy ? <Loader2 size={14} className="spinner"/> : null} Submit driver application <ArrowRight size={14}/></button>
             </form>}
           </div> : <>
+            <section className="data-panel vayo-driver-profile-editor">
+              <div className="data-panel-head"><div><h3>Your public driver profile</h3><span className="section-sub">Help customers get to know you before their journey.</span></div><span className="vayo-driver-verified"><ShieldCheck size={12}/> Verified partner</span></div>
+              <form className="vayo-driver-profile-form" onSubmit={saveDriverProfile}>
+                <div className="field"><label htmlFor="driver-photo-url">PROFILE PHOTO URL</label><input id="driver-photo-url" type="url" value={driverPhotoUrl} onChange={(e) => setDriverPhotoUrl(e.target.value)} placeholder="https://…"/></div>
+                <div className="field"><label htmlFor="driver-experience">YEARS OF DRIVING EXPERIENCE</label><input id="driver-experience" type="number" min="0" max="60" value={driverExperience} onChange={(e) => setDriverExperience(e.target.value)} required/></div>
+                <div className="field"><label htmlFor="driver-bio">ABOUT YOU</label><textarea id="driver-bio" rows={3} maxLength={280} value={driverBio} onChange={(e) => setDriverBio(e.target.value)} placeholder="A short introduction for customers…"/></div>
+                <button className="button button-dark" type="submit" disabled={driverProfileBusy}>{driverProfileBusy ? <Loader2 size={14} className="spinner"/> : <CheckCircle2 size={14}/>} Save profile</button>
+              </form>
+            </section>
             <div className="dashboard-grid"><div className="stat-card"><CarFront className="stat-icon" size={19}/><div className="stat-label">Assigned trips</div><div className="stat-value">{assignedBookings.length}</div></div><div className="stat-card"><CheckCircle2 className="stat-icon" size={19}/><div className="stat-label">Completed</div><div className="stat-value">{assignedBookings.filter((b) => b.status === "completed").length}</div></div><div className="stat-card"><Wallet className="stat-icon" size={19}/><div className="stat-label">Earnings</div><div className="stat-value">—</div></div></div>
             <div className="data-panel"><div className="data-panel-head"><h3>Your assigned trips</h3><button className="small-button" onClick={() => void refreshBookings()}>Refresh</button></div>
               {assignedBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><Navigation size={21}/></span><div>No assigned trips yet</div><p>New trips assigned by VAYO will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>PICKUP</th><th>DESTINATION</th><th>SCHEDULE</th><th>FARE</th><th>ACTION</th></tr></thead><tbody>{assignedBookings.map((b) => <tr key={b.id}><td>{b.pickup}</td><td>{b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN") : "Immediate"}</td><td>{b.quoted_fare ? rupees(b.quoted_fare) : "—"}</td><td>{b.status === "assigned" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id, "in_progress")}>Start trip</button> : b.status === "in_progress" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id, "completed")}>Complete trip</button> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}</td></tr>)}</tbody></table></div>}
