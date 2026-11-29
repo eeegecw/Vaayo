@@ -5601,3 +5601,33 @@ td { color: #38303d; }
   .vayo-analytics-drivers { padding-inline: 14px; }
   .vayo-analytics-footnote { padding-inline: 14px; }
 }
+
+
+/* Customer-facing driver directory and partner profile editor */
+.vayo-driver-directory { margin: 0 0 22px; }
+.vayo-driver-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; padding: 18px 20px; }
+.vayo-driver-card { display: grid; grid-template-columns: 62px minmax(0,1fr); gap: 12px; padding: 15px; border: 1px solid #e9e0ed; border-radius: 12px; background: linear-gradient(145deg,#fff,#faf6fb); min-width: 0; }
+.vayo-driver-avatar { width: 62px; height: 62px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #eee5f2; color: #765889; font: 600 24px "Newsreader",Georgia,serif; }
+.vayo-driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.vayo-driver-main { min-width: 0; }
+.vayo-driver-name { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: #2d2432; font-size: 13px; font-weight: 800; }
+.vayo-driver-verified { display: inline-flex; align-items: center; gap: 4px; color: #47735b; font: 800 9px "Manrope",sans-serif; }
+.vayo-driver-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 7px; color: #817487; font-size: 10px; }
+.vayo-driver-meta span:last-child { color: #8b6b35; font-weight: 700; }
+.vayo-driver-main p { margin: 8px 0 0; color: #756a7b; font-size: 11px; line-height: 1.5; }
+.vayo-driver-contact { grid-column: 2; display: flex; gap: 8px; margin-top: -2px; }
+.vayo-driver-contact a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid #e7ddeb; border-radius: 7px; color: #765889; text-decoration: none; font: 700 10px "Manrope",sans-serif; }
+.vayo-driver-contact a:hover { background: #f2eaf5; }
+.vayo-driver-profile-editor { margin-bottom: 22px; }
+.vayo-driver-profile-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 20px; }
+.vayo-driver-profile-form .field { display: flex; flex-direction: column; gap: 7px; }
+.vayo-driver-profile-form .field:nth-child(3) { grid-column: 1 / -1; }
+.vayo-driver-profile-form .field label { color: #796b80; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.vayo-driver-profile-form input,.vayo-driver-profile-form textarea { width: 100%; border: 1px solid #e3d9e7; border-radius: 9px; padding: 11px 12px; color: #302638; background: #fff; font: 500 12px "Manrope",sans-serif; }
+.vayo-driver-profile-form > button { justify-self: start; }
+@media (max-width: 680px) {
+  .vayo-driver-grid { grid-template-columns: 1fr; padding: 14px; }
+  .vayo-driver-profile-form { grid-template-columns: 1fr; padding: 15px; }
+  .vayo-driver-profile-form .field:nth-child(3) { grid-column: auto; }
+  .vayo-driver-profile-form > button { width: 100%; justify-content: center; }
+}
