@@ -4885,3 +4885,37 @@ td { color: #38303d; }
   .vayo-intro-progress span { animation-duration: .2s; }
   .vayo-intro-content { animation: none; }
 }
+
+
+/* Pointer-following studio light and layered car parallax in the footer */
+.footer-showcase-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--light-opacity, 0);
+  background: radial-gradient(circle 230px at var(--light-x, 50%) var(--light-y, 50%), rgba(218, 190, 232, .26) 0%, rgba(170, 137, 190, .12) 34%, transparent 72%);
+  transition: opacity .35s ease;
+  mix-blend-mode: screen;
+}
+.footer-showcase-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.035), transparent 42%, rgba(193,164,208,.045));
+}
+.footer-floating-car {
+  transition: transform .38s cubic-bezier(.16, 1, .3, 1), filter .38s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-showcase-stage:hover .footer-floating-car {
+    filter: drop-shadow(0 16px 16px rgba(48, 29, 51, .25)) drop-shadow(0 0 17px rgba(210, 183, 229, .2));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-floating-car { transition: none !important; animation: none !important; }
+  .footer-showcase-stage::before { transition: none !important; }
+}
