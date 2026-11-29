@@ -147,7 +147,12 @@ export default function VayoApp() {
   const [analyticsDays, setAnalyticsDays] = useState(30);
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [analyticsError, setAnalyticsError] = useState("");\n  const [driverDirectory, setDriverDirectory] = useState<DriverDirectoryEntry[]>([]);\n  const [driverPhotoUrl, setDriverPhotoUrl] = useState("");\n  const [driverExperience, setDriverExperience] = useState("0");\n  const [driverBio, setDriverBio] = useState("");\n  const [driverProfileBusy, setDriverProfileBusy] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState("");
+  const [driverDirectory, setDriverDirectory] = useState<DriverDirectoryEntry[]>([]);
+  const [driverPhotoUrl, setDriverPhotoUrl] = useState("");
+  const [driverExperience, setDriverExperience] = useState("0");
+  const [driverBio, setDriverBio] = useState("");
+  const [driverProfileBusy, setDriverProfileBusy] = useState(false);
 
   useEffect(() => {
     if (!selectedReceipt) return;
