@@ -81,6 +81,15 @@ export type Database = {
           },
         ]
       }
+      customer_reviews: {
+        Row: { id: string; booking_id: string; customer_id: string; rating: number; review_text: string; created_at: string }
+        Insert: { id?: string; booking_id: string; customer_id: string; rating: number; review_text: string; created_at?: string }
+        Update: { id?: string; booking_id?: string; customer_id?: string; rating?: number; review_text?: string; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "customer_reviews_booking_id_fkey"; columns: ["booking_id"]; isOneToOne: true; referencedRelation: "bookings"; referencedColumns: ["id"] },
+          { foreignKeyName: "customer_reviews_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      }
       driver_applications: {
         Row: {
           created_at: string
@@ -142,7 +151,10 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      vayo_public_reviews: {
+        Row: { id: string; booking_id: string; rating: number; review_text: string; created_at: string }
+        Relationships: []
+      }
     }
     Functions: {
       get_public_vayo_stats: {
