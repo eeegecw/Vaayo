@@ -1236,7 +1236,7 @@ export default function VayoApp() {
       {view === "admin" && (
         <main className="page-content">
           {profile?.role !== "admin" ? <div className="application-card"><span className="empty-icon"><ShieldCheck size={22}/></span><h2>Admin access required</h2><p>This area is restricted to authorized VAYO administrators. Admin role must be granted securely in the Supabase database.</p></div> : <>
-            <div className="page-heading"><div><div className="eyebrow">Operations control</div><h1>Admin dashboard</h1><p className="section-sub">Review requests, set fares and approve driver partners.</p></div><button className="button button-outline" onClick={() => { void refreshBookings(); void refreshAdminData(); }}>Refresh data</button></div>
+            <div className="page-heading"><div><div className="eyebrow">Operations control</div><h1>Admin dashboard</h1><p className="section-sub">Review requests, set fares and approve driver partners.</p></div><button className="button button-outline" onClick={() => { void refreshBookings(); void refreshAdminData(); void refreshAdminAnalytics(); }}>Refresh data</button></div>
             <div className="admin-metrics-grid">
               <div className="admin-metric-card"><span className="admin-metric-icon"><ClipboardList size={18}/></span><div className="admin-metric-label">Bookings today</div><div className="admin-metric-value">{adminTodayBookings}</div><small>Requests received today</small></div>
               <div className="admin-metric-card"><span className="admin-metric-icon"><Wallet size={18}/></span><div className="admin-metric-label">Monthly revenue</div><div className="admin-metric-value">{rupees(adminMonthRevenue)}</div><small>Completed bookings created this month</small></div>
