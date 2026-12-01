@@ -8,11 +8,11 @@ const siteUrl = "https://vaayo.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "VAYO | Book a Driver in Mananthavady & Wayanad",
+    default: "VAYO | Book a Driver",
     template: "%s | VAYO",
   },
   description:
-    "Book a professional driver for your own car in Mananthavady and nearby Wayanad. Choose one-way, hourly or full-day driver bookings with VAYO.",
+    "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with VAYO.",
   applicationName: "VAYO",
   alternates: { canonical: "/" },
   verification: {
@@ -20,27 +20,27 @@ export const metadata: Metadata = {
   },
   keywords: [
     "VAYO",
-    "driver booking Mananthavady",
-    "hire a driver Wayanad",
+    "book a driver",
     "driver for own car",
     "one way driver booking",
     "hourly driver booking",
     "full day driver booking",
+    "driver booking Wayanad",
   ],
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "VAYO",
-    title: "VAYO | Book a Driver in Mananthavady & Wayanad",
+    title: "VAYO | Book a Driver",
     description:
-      "Book a professional driver for your own car in Mananthavady and nearby Wayanad. One-way, hourly and full-day driver bookings.",
+      "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with VAYO.",
     locale: "en_IN",
   },
   twitter: {
     card: "summary",
-    title: "VAYO | Book a Driver in Mananthavady & Wayanad",
+    title: "VAYO | Book a Driver",
     description:
-      "Book a professional driver for your own car in Mananthavady and nearby Wayanad.",
+      "Book a professional driver for your own car with VAYO.",
   },
   robots: {
     index: true,
