@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Tables } from "@/types/database";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle, Bookmark, MapPin, Trash2,
+  ArrowRight, ArrowUpRight, Bell, CalendarClock, CarFront, ChevronDown, MessageCircle, Bookmark, MapPin, Trash2, Sun, Moon,
   CheckCircle2, Clock3, KeyRound, Loader2, Menu,
   Navigation, ShieldCheck, Users, Wallet, X,
   ClipboardList, AlertCircle, Phone, Mail, FileText, BarChart3, TrendingUp, Percent
@@ -100,6 +100,7 @@ export default function VayoApp() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [view, setView] = useState<View>("home");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [menuOpen, setMenuOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState<"services" | "resources" | "pricing" | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<"services" | "resources" | "pricing" | null>(null);
@@ -171,6 +172,20 @@ export default function VayoApp() {
   const [driverExperience, setDriverExperience] = useState("0");
   const [driverBio, setDriverBio] = useState("");
   const [driverProfileBusy, setDriverProfileBusy] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem("vayo_theme_v1");
+      if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
+    } catch { /* Keep the default theme when storage is unavailable. */ }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { window.localStorage.setItem("vayo_theme_v1", theme); } catch { /* Theme still applies for this session. */ }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
 
   useEffect(() => {
     if (!selectedReceipt) return;
@@ -947,7 +962,7 @@ export default function VayoApp() {
   }
 
   return (
-    <div className="app-shell" id="top">
+    <div className="app-shell" id="top" data-theme={theme}>
       <header className="topbar">
         <Link href="/" className="brand" aria-label="VAYO home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
           <span className="brand-mark">V</span>
@@ -987,6 +1002,16 @@ export default function VayoApp() {
               </div>}
             </div>
           )}
+          <button
+            type="button"
+            className="vayo-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            {theme === "dark" ? <Sun size={17}/> : <Moon size={17}/>}
+            <span>{theme === "dark" ? "Light" : "Dark"}</span>
+          </button>
           <div className="nav-account">
             {user ? (
               <>
@@ -1145,6 +1170,10 @@ export default function VayoApp() {
               {user && profile?.role === "admin" && <button className="mobile-nav-direct" onClick={() => go("admin")}>Admin dashboard <ArrowUpRight size={17}/></button>}
             </nav>
 
+            <button type="button" className="mobile-theme-toggle" onClick={toggleTheme}>
+              {theme === "dark" ? <Sun size={17}/> : <Moon size={17}/>}
+              {theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            </button>
             <div className="mobile-nav-bottom">
               <button className="mobile-login" onClick={() => go("tracking")}>My bookings</button>
               {!user && <button className="mobile-login" onClick={() => openAuth("signin")}>Already have an account? <strong>Log in</strong></button>}
