@@ -5714,3 +5714,37 @@ td { color: #38303d; }
 .vayo-guest-review textarea{resize:vertical;line-height:1.55}
 .vayo-guest-review .button{justify-self:start}
 @media(max-width:600px){.vayo-guest-review{padding:14px}.vayo-guest-review .button{width:100%}}
+
+
+/* Persistent VAYO theme switch */
+.vayo-theme-toggle,.mobile-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);padding:9px 12px;font:700 11px 'DM Sans',sans-serif;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.vayo-theme-toggle:hover,.mobile-theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.vayo-theme-toggle svg,.mobile-theme-toggle svg{flex:0 0 auto}
+.mobile-theme-toggle{width:100%;justify-content:flex-start;padding:12px 14px;margin-bottom:10px;border-radius:10px}
+:root[data-theme="dark"]{--ink:#f2eee7;--ink-soft:#e4ded3;--paper:#111411;--white:#1b201b;--muted:#a6ada2;--line:#343c34;--gold:#c8a873;--gold-light:#e6d2ad;--green:#9eaf91;--shadow:0 24px 70px rgba(0,0,0,.32);color-scheme:dark}
+:root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+:root[data-theme="dark"] .topbar{background:rgba(17,20,17,.94);border-bottom-color:#ffffff16}
+:root[data-theme="dark"] .brand-mark{background:#e6d2ad;color:#171914}
+:root[data-theme="dark"] .brand-name,:root[data-theme="dark"] .nav-link,:root[data-theme="dark"] .nav-link.active,:root[data-theme="dark"] .nav-login{color:var(--ink)}
+:root[data-theme="dark"] .nav-link:hover,:root[data-theme="dark"] .nav-login:hover{color:#d8bd8c}
+:root[data-theme="dark"] .service-card,:root[data-theme="dark"] .pricing-card,:root[data-theme="dark"] .data-panel,:root[data-theme="dark"] .booking-panel,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .application-card,:root[data-theme="dark"] .vayo-notification-panel,:root[data-theme="dark"] .vayo-notification-item{background:#1b201b;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .pricing-section,:root[data-theme="dark"] .section:nth-of-type(even),:root[data-theme="dark"] .vayo-estimator,:root[data-theme="dark"] .vayo-saved-quick,:root[data-theme="dark"] .vayo-analytics-chart,:root[data-theme="dark"] .vayo-analytics-services{background:#171c17;color:var(--ink)}
+:root[data-theme="dark"] .pricing-heading h2,:root[data-theme="dark"] .pricing-card h3,:root[data-theme="dark"] .service-card h3,:root[data-theme="dark"] .vayo-estimator-head h4,:root[data-theme="dark"] .vayo-estimator-total,:root[data-theme="dark"] .vayo-driver-name,:root[data-theme="dark"] .vayo-analytics-kpis article>strong{color:var(--ink)}
+:root[data-theme="dark"] .hero-copy,:root[data-theme="dark"] .trust-row,:root[data-theme="dark"] .service-card p,:root[data-theme="dark"] .pricing-heading p,:root[data-theme="dark"] .pricing-card p,:root[data-theme="dark"] .section-sub,:root[data-theme="dark"] .vayo-estimator-detail{color:#a8afa5}
+:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#111711;color:#f2eee7;border-color:#414a40}
+:root[data-theme="dark"] .nav-mega-panel,:root[data-theme="dark"] .mobile-nav-overlay,:root[data-theme="dark"] .mobile-nav-submenu,:root[data-theme="dark"] .nav-mega-resource,:root[data-theme="dark"] .nav-mega-item{background:#1b201b;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .mobile-nav-toggle,:root[data-theme="dark"] .mobile-nav-direct,:root[data-theme="dark"] .mobile-login{color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .mobile-menu,:root[data-theme="dark"] .mobile-close{color:var(--ink)}
+:root[data-theme="dark"] .vayo-notification-panel-head,:root[data-theme="dark"] .vayo-notification-panel-head strong,:root[data-theme="dark"] .vayo-notification-copy strong{color:var(--ink)}
+:root[data-theme="dark"] .vayo-notification-item.unread{background:#252b24}
+:root[data-theme="dark"] .vayo-guest-booking,:root[data-theme="dark"] .vayo-driver-card,:root[data-theme="dark"] .vayo-guest-review,:root[data-theme="dark"] .vayo-guest-quote-actions{background:#1b201b;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .vayo-guest-review label,:root[data-theme="dark"] .vayo-guest-review>div strong{color:var(--ink)}
+:root[data-theme="dark"] .vayo-saved-item strong,:root[data-theme="dark"] .vayo-driver-main p,:root[data-theme="dark"] .vayo-analytics-subhead strong,:root[data-theme="dark"] .vayo-analytics-service strong{color:var(--ink)}
+:root[data-theme="dark"] .vayo-saved-item,:root[data-theme="dark"] .vayo-analytics-service,:root[data-theme="dark"] .vayo-guest-booking-meta{border-color:var(--line)}
+:root[data-theme="dark"] .button-outline{border-color:#596153;color:var(--ink)}
+:root[data-theme="dark"] .vayo-notification-trigger{background:#1b201b;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .vayo-notification-count{border-color:#1b201b}
+:root[data-theme="dark"] .table-wrap{background:#1b201b}
+:root[data-theme="dark"] table th,:root[data-theme="dark"] table td{border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .empty-state,:root[data-theme="dark"] .empty-state p{color:#a8afa5}
+@media(max-width:760px){.vayo-theme-toggle{padding:8px 9px}.vayo-theme-toggle span{display:none}.top-actions{gap:8px}}
