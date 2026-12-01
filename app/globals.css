@@ -5748,3 +5748,56 @@ td { color: #38303d; }
 :root[data-theme="dark"] table th,:root[data-theme="dark"] table td{border-color:var(--line);color:var(--ink)}
 :root[data-theme="dark"] .empty-state,:root[data-theme="dark"] .empty-state p{color:#a8afa5}
 @media(max-width:760px){.vayo-theme-toggle{padding:8px 9px}.vayo-theme-toggle span{display:none}.top-actions{gap:8px}}
+
+
+/* Dark mode completeness pass — cover legacy hard-coded light surfaces */
+:root[data-theme="dark"] .app-shell{background:#111411;color:#f2eee7}
+:root[data-theme="dark"] .hero,:root[data-theme="dark"] .section,:root[data-theme="dark"] .page-content,:root[data-theme="dark"] .booking-wrap{background:#111411;color:#f2eee7}
+:root[data-theme="dark"] .pricing-section,:root[data-theme="dark"] .site-footer,:root[data-theme="dark"] .footer-showcase{background:#171c17!important;color:#d9ded5;border-color:#343c34}
+:root[data-theme="dark"] .section-head h2,:root[data-theme="dark"] .page-heading h1,:root[data-theme="dark"] .form-title,:root[data-theme="dark"] .application-card h2,:root[data-theme="dark"] .data-panel-head h3{color:#f2eee7}
+:root[data-theme="dark"] .pricing-heading h2,:root[data-theme="dark"] .pricing-card h3,:root[data-theme="dark"] .service-card h3,:root[data-theme="dark"] .help-card h3{color:#f2eee7!important}
+:root[data-theme="dark"] .service-card,:root[data-theme="dark"] .pricing-card,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .data-panel,:root[data-theme="dark"] .application-card,:root[data-theme="dark"] .booking-panel,:root[data-theme="dark"] .vayo-panel,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .modal-card,:root[data-theme="dark"] .auth-card{background:#1b211b!important;color:#f2eee7;border-color:#343c34!important}
+:root[data-theme="dark"] .booking-form,:root[data-theme="dark"] .data-panel-head,:root[data-theme="dark"] .modal-content,:root[data-theme="dark"] .auth-panel{background:#1b211b;color:#f2eee7}
+:root[data-theme="dark"] .service-option,:root[data-theme="dark"] .inline-control input,:root[data-theme="dark"] .inline-control select,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] .input,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#111711!important;color:#f2eee7!important;border-color:#414a40!important}
+:root[data-theme="dark"] .service-option strong,:root[data-theme="dark"] .field label,:root[data-theme="dark"] .stat-label,:root[data-theme="dark"] .form-sub,:root[data-theme="dark"] .form-hint,:root[data-theme="dark"] .application-card p{color:#a8afa5}
+:root[data-theme="dark"] .service-option.selected{background:#2a3026!important;border-color:#c8a873;box-shadow:inset 0 0 0 1px #c8a873}
+:root[data-theme="dark"] .help-section{background:#0b0e0b;color:#f2eee7}
+:root[data-theme="dark"] .help-card{background:#1b211b!important;color:#f2eee7;border-color:#343c34;box-shadow:0 7px 17px #0005}
+:root[data-theme="dark"] .help-card h3,:root[data-theme="dark"] .help-contact-card strong{color:#f2eee7}
+:root[data-theme="dark"] .help-card p,:root[data-theme="dark"] .help-card-label,:root[data-theme="dark"] .help-contact-card small{color:#a8afa5}
+:root[data-theme="dark"] .help-contact-card{background:#111711;border-color:#414a40;color:#f2eee7}
+:root[data-theme="dark"] .site-footer *{border-color:#343c34}
+:root[data-theme="dark"] .footer-column h3,:root[data-theme="dark"] .footer-contact h3,:root[data-theme="dark"] .footer-presence h3,:root[data-theme="dark"] .footer-portal-label{color:#f2eee7}
+:root[data-theme="dark"] .footer-column button,:root[data-theme="dark"] .footer-contact-row,:root[data-theme="dark"] .footer-cities,:root[data-theme="dark"] .footer-description,:root[data-theme="dark"] .footer-column-note,:root[data-theme="dark"] .footer-bottom{color:#a8afa5}
+:root[data-theme="dark"] .nav-account .nav-login,:root[data-theme="dark"] .nav-account .nav-signup{border-color:#414a40}
+:root[data-theme="dark"] .nav-signup,:root[data-theme="dark"] .mobile-signup{background:#c8a873;color:#171914}
+:root[data-theme="dark"] .mobile-nav-overlay{background:#111711!important;color:#f2eee7}
+:root[data-theme="dark"] .mobile-nav-top,:root[data-theme="dark"] .mobile-nav-bottom{border-color:#343c34}
+:root[data-theme="dark"] .nav-mega-intro h2,:root[data-theme="dark"] .nav-mega-item-copy strong,:root[data-theme="dark"] .nav-mega-resource strong{color:#f2eee7}
+:root[data-theme="dark"] .nav-mega-intro p,:root[data-theme="dark"] .nav-mega-item-copy small,:root[data-theme="dark"] .nav-mega-resource small{color:#a8afa5}
+:root[data-theme="dark"] .status{background:#30372d;color:#d7e2ce}
+:root[data-theme="dark"] .status.quoted,:root[data-theme="dark"] .status.confirmed,:root[data-theme="dark"] .status.completed,:root[data-theme="dark"] .status.approved{background:#263b2b;color:#a9d6ae}
+:root[data-theme="dark"] .status.requested,:root[data-theme="dark"] .status.pending{background:#3b3322;color:#e4c78e}
+:root[data-theme="dark"] .status.cancelled,:root[data-theme="dark"] .status.rejected,:root[data-theme="dark"] .status.declined{background:#402724;color:#e4aaa1}
+:root[data-theme="dark"] .notice{background:#28251b;color:#e2d0a7;border-color:#51452c}
+:root[data-theme="dark"] .alert.success{background:#203326;color:#b9dfbf}
+:root[data-theme="dark"] .alert.error{background:#3c2421;color:#efb5ab}
+:root[data-theme="dark"] .vayo-analytics-kpis,:root[data-theme="dark"] .vayo-analytics-kpis article{background:#1b211b;border-color:#343c34}
+:root[data-theme="dark"] .vayo-analytics-chart,:root[data-theme="dark"] .vayo-analytics-services{background:#171c17;border-color:#343c34}
+:root[data-theme="dark"] .vayo-driver-card{background:#1b211b!important;border-color:#343c34}
+:root[data-theme="dark"] .vayo-saved-form .field input,:root[data-theme="dark"] .vayo-driver-profile-form input,:root[data-theme="dark"] .vayo-driver-profile-form textarea,:root[data-theme="dark"] .vayo-pricing-form .field input{background:#111711!important;color:#f2eee7!important;border-color:#414a40}
+:root[data-theme="dark"] .vayo-saved-icon,:root[data-theme="dark"] .empty-icon{background:#2a3026;color:#d7c095}
+:root[data-theme="dark"] .vayo-saved-chip{background:#1b211b;border-color:#414a40}
+:root[data-theme="dark"] .vayo-saved-chip strong{color:#f2eee7}
+:root[data-theme="dark"] .vayo-guest-review select,:root[data-theme="dark"] .vayo-guest-review textarea{background:#111711;color:#f2eee7;border-color:#414a40}
+:root[data-theme="dark"] .vayo-confirmed-note,:root[data-theme="dark"] .vayo-guest-confirmed-note{background:#203326;color:#b9dfbf}
+:root[data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.76)}
+:root[data-theme="dark"] .button-light{background:#30372d;color:#f2eee7}
+:root[data-theme="dark"] .button-outline{background:transparent;color:#f2eee7;border-color:#596153}
+:root[data-theme="dark"] .small-button{background:#c8a873;color:#171914}
+:root[data-theme="dark"] .footer-socials span{background:#c8a873;color:#171914}
+:root[data-theme="dark"] .vayo-notification-panel-head{background:#1b211b;border-color:#343c34}
+:root[data-theme="dark"] .vayo-notification-copy>span,:root[data-theme="dark"] .vayo-notification-copy small{color:#a8afa5}
+:root[data-theme="dark"] .vayo-notification-empty{color:#a8afa5}
+:root[data-theme="dark"] .vayo-guest-progress .vayo-progress-step span{background:#1b211b;border-color:#596153;color:#f2eee7}
+:root[data-theme="dark"] .vayo-guest-progress .vayo-progress-step.done span{background:#6f4c91;border-color:#6f4c91;color:#fff}
