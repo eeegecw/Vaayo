@@ -5903,3 +5903,208 @@ td { color: #38303d; }
   background:#173c30; color:#fff; font-size:10px; font-weight:700;
 }
 .vayo-photo-file-input:focus-visible + .vayo-photo-upload-control { outline:2px solid var(--accent,#527a45); outline-offset:3px; }
+
+
+/* Driver profile: balanced columns, consistent alignment and upload control */
+.vayo-driver-profile-editor {
+  overflow:hidden;
+}
+.vayo-driver-profile-editor > .data-panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:22px 26px 18px;
+  border-bottom:1px solid var(--line,#e8e3eb);
+}
+.vayo-driver-profile-layout {
+  display:grid;
+  grid-template-columns:minmax(230px,.78fr) minmax(0,1.65fr);
+  align-items:stretch;
+  gap:24px;
+  padding:22px 26px 26px;
+}
+.vayo-driver-profile-preview {
+  align-self:stretch;
+  justify-content:center;
+  min-height:250px;
+  padding:26px 20px;
+}
+.vayo-driver-profile-preview img,
+.vayo-driver-avatar-fallback {
+  width:104px;
+  height:104px;
+  flex:none;
+}
+.vayo-driver-profile-form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-content:start;
+  align-items:start;
+  gap:16px;
+  min-width:0;
+}
+.vayo-driver-profile-form > .field {
+  display:grid;
+  align-content:start;
+  gap:8px;
+  min-width:0;
+}
+.vayo-driver-profile-form > .field:nth-of-type(3) {
+  grid-column:1 / -1;
+}
+.vayo-driver-profile-form .vayo-photo-upload-control {
+  box-sizing:border-box;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%;
+  min-height:76px;
+  margin:0;
+  padding:12px 14px;
+  text-align:left;
+  line-height:1.35;
+  letter-spacing:normal;
+}
+.vayo-photo-upload-control > span:nth-child(2) {
+  display:grid!important;
+  flex:1 1 auto;
+  gap:4px;
+  min-width:0;
+}
+.vayo-photo-upload-control > span:nth-child(2) strong {
+  display:block;
+  line-height:1.35;
+  letter-spacing:normal;
+}
+.vayo-photo-upload-control > span:nth-child(2) small {
+  display:block;
+  line-height:1.4;
+  letter-spacing:normal;
+}
+.vayo-photo-upload-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  white-space:nowrap;
+}
+.vayo-driver-profile-form > .vayo-driver-form-hint {
+  grid-column:1;
+  align-self:center;
+  margin:0;
+}
+.vayo-driver-profile-form > button[type="submit"] {
+  grid-column:2;
+  justify-self:start;
+  align-self:center;
+  min-height:44px;
+  padding:0 20px;
+}
+.vayo-driver-profile-preview > strong {
+  margin-top:2px;
+}
+.vayo-driver-profile-preview > small {
+  justify-content:center;
+  margin-top:4px;
+}
+.vayo-driver-trips-panel {
+  overflow:hidden;
+}
+.vayo-driver-trips-panel .data-panel-head {
+  padding:22px 26px 18px;
+}
+.vayo-driver-trip-filters {
+  padding-left:26px;
+  padding-right:26px;
+}
+.vayo-driver-trip-list,
+.vayo-driver-trips-panel > .empty-state {
+  margin-left:26px;
+  margin-right:26px;
+}
+.vayo-driver-trips-panel > .empty-state {
+  min-height:190px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px 16px;
+}
+@media(max-width:900px) {
+  .vayo-driver-profile-layout {
+    grid-template-columns:minmax(190px,.65fr) minmax(0,1.35fr);
+    gap:18px;
+    padding:18px;
+  }
+  .vayo-driver-profile-editor > .data-panel-head,
+  .vayo-driver-trips-panel .data-panel-head {
+    padding-left:18px;
+    padding-right:18px;
+  }
+}
+@media(max-width:680px) {
+  .vayo-driver-profile-layout {
+    grid-template-columns:1fr;
+    gap:16px;
+    padding:16px;
+  }
+  .vayo-driver-profile-preview {
+    min-height:0;
+    flex-direction:row;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    padding:16px;
+    text-align:left;
+  }
+  .vayo-driver-profile-preview img,
+  .vayo-driver-avatar-fallback {
+    width:68px;
+    height:68px;
+    font-size:25px;
+  }
+  .vayo-driver-profile-preview > small {
+    width:100%;
+    justify-content:flex-start;
+    margin-left:2px;
+  }
+  .vayo-driver-profile-form {
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  .vayo-driver-profile-form > .field:nth-of-type(3),
+  .vayo-driver-profile-form > .vayo-driver-form-hint,
+  .vayo-driver-profile-form > button[type="submit"] {
+    grid-column:1;
+  }
+  .vayo-driver-profile-form > button[type="submit"] {
+    width:100%;
+    justify-content:center;
+  }
+  .vayo-driver-trip-filters {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .vayo-driver-trip-list,
+  .vayo-driver-trips-panel > .empty-state {
+    margin-left:16px;
+    margin-right:16px;
+  }
+}
+@media(max-width:420px) {
+  .vayo-photo-upload-control {
+    gap:8px!important;
+    padding:10px!important;
+  }
+  .vayo-photo-upload-icon {
+    width:34px;
+    height:34px;
+  }
+  .vayo-photo-upload-action {
+    min-height:30px;
+    padding:6px 9px;
+  }
+}
