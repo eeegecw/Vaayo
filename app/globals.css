@@ -5745,3 +5745,28 @@ td { color: #38303d; }
   .vayo-booking-summary { padding:14px; }
   .vayo-booking-summary-route { gap:8px; }
 }
+
+
+/* Admin booking search and filters */
+.vayo-admin-booking-filters {
+  display:grid;
+  grid-template-columns:minmax(220px,1.7fr) minmax(150px,.8fr) minmax(150px,.8fr) auto;
+  align-items:end;
+  gap:12px;
+  padding:16px;
+  margin:0 0 14px;
+  border:1px solid var(--line,#e8e3eb);
+  border-radius:12px;
+  background:var(--surface-soft,#faf9fb);
+}
+.vayo-admin-booking-filters .field { min-width:0; margin:0; }
+.vayo-admin-booking-filters .small-button { min-height:42px; white-space:nowrap; }
+@media(max-width:760px) {
+  .vayo-admin-booking-filters { grid-template-columns:1fr 1fr; }
+  .vayo-admin-booking-filters .field:first-child { grid-column:1/-1; }
+}
+@media(max-width:460px) {
+  .vayo-admin-booking-filters { grid-template-columns:1fr; }
+  .vayo-admin-booking-filters .field:first-child { grid-column:auto; }
+  .vayo-admin-booking-filters .small-button { width:100%; }
+}
