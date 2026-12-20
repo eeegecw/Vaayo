@@ -143,6 +143,9 @@ export default function VayoApp() {
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, string>>({});
   const [assignDrafts, setAssignDrafts] = useState<Record<string, string>>({});
   const [adminBusyId, setAdminBusyId] = useState("");
+  const [adminBookingSearch, setAdminBookingSearch] = useState("");
+  const [adminBookingStatus, setAdminBookingStatus] = useState("all");
+  const [adminBookingService, setAdminBookingService] = useState("all");
   const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
   const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
   const [reviewRating, setReviewRating] = useState(5);
@@ -794,6 +797,27 @@ export default function VayoApp() {
     else { setNotice("Driver assigned."); await refreshBookings(); }
   }
 
+  function exportAdminBookings() {
+    if (profile?.role !== "admin") return;
+    const headers = ["Booking ID","Received","Customer","Phone","Service","Pickup","Destination","Scheduled at","Duration","Status","Fare","Driver"];
+    const rows = filteredAdminBookings.map((b) => [
+      b.id, b.created_at, b.customer?.[0]?.full_name || b.guest_name || "",
+      b.customer?.[0]?.phone || b.guest_phone || "",
+      services.find((item) => item.id === b.service_type)?.title ?? b.service_type,
+      b.pickup, b.destination || "", b.scheduled_at || "",
+      b.service_type === "hourly" ? (b.duration_hours ? `${b.duration_hours} hours` : "") : b.service_type === "full_day" ? `${b.duration_hours ? b.duration_hours / 24 : 1} days` : "Single journey",
+      b.status, b.quoted_fare ?? "", b.assigned_driver?.[0]?.full_name || "",
+    ]);
+    const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"','""')}"`;
+    const csv = [headers, ...rows].map((row) => row.map(cell).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `vayo-bookings-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  }
+
   async function reviewApplication(applicationId: string, approve: boolean) {
     if (!supabase) return;
     setAdminBusyId(applicationId);
@@ -856,6 +880,15 @@ export default function VayoApp() {
   }
 
   const myBookings = bookings.filter((b) => profile?.role === "admin" || b.customer_id === user?.id);
+  const filteredAdminBookings = bookings.filter((b) => {
+    const term = adminBookingSearch.trim().toLowerCase();
+    const customer = b.customer?.[0]?.full_name || b.guest_name || "";
+    const phone = b.customer?.[0]?.phone || b.guest_phone || "";
+    const searchable = [b.id, customer, phone, b.pickup, b.destination || ""].join(" ").toLowerCase();
+    return (!term || searchable.includes(term))
+      && (adminBookingStatus === "all" || b.status === adminBookingStatus)
+      && (adminBookingService === "all" || b.service_type === adminBookingService);
+  });
   const assignedBookings = bookings.filter((b) => b.driver_id === user?.id);
   const pendingCount = bookings.filter((b) => b.status === "requested").length;
   const revenueQuotes = bookings.filter((b) => b.quoted_fare !== null).length;
@@ -1613,10 +1646,16 @@ export default function VayoApp() {
             </div>
             <div className="data-panel" style={{ marginBottom: 22 }}>
               <div className="data-panel-head">
-                <h3>Booking requests & fare control</h3>
-                <span className="section-sub">{revenueQuotes} fares quoted · {pendingCount} awaiting fare</span>
+                <div><h3>Booking requests & fare control</h3><span className="section-sub">{filteredAdminBookings.length} shown · {bookings.length} total · {pendingCount} awaiting fare</span></div>
+                <button className="small-button" onClick={exportAdminBookings} disabled={filteredAdminBookings.length === 0}><FileText size={13}/> Export CSV</button>
               </div>
-              {bookings.length === 0 ? <div className="empty-state">No booking requests yet.</div> : (
+              <div className="vayo-admin-booking-filters">
+                <div className="field"><label htmlFor="admin-booking-search">SEARCH BOOKINGS</label><input id="admin-booking-search" type="search" value={adminBookingSearch} onChange={(e) => setAdminBookingSearch(e.target.value)} placeholder="Name, phone, booking ID or location"/></div>
+                <div className="field"><label htmlFor="admin-booking-status">STATUS</label><select id="admin-booking-status" value={adminBookingStatus} onChange={(e) => setAdminBookingStatus(e.target.value)}><option value="all">All statuses</option>{["requested","quoted","confirmed","assigned","in_progress","completed","declined","cancelled"].map((status) => <option key={status} value={status}>{prettyStatus(status)}</option>)}</select></div>
+                <div className="field"><label htmlFor="admin-booking-service">SERVICE</label><select id="admin-booking-service" value={adminBookingService} onChange={(e) => setAdminBookingService(e.target.value)}><option value="all">All services</option>{services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
+                <button type="button" className="small-button" onClick={() => { setAdminBookingSearch(""); setAdminBookingStatus("all"); setAdminBookingService("all"); }}>Clear filters</button>
+              </div>
+              {filteredAdminBookings.length === 0 ? <div className="empty-state">{bookings.length === 0 ? "No booking requests yet." : "No bookings match these filters."}</div> : (
                 <div className="table-wrap">
                   <table className="admin-bookings-table" style={{ minWidth: 1260 }} aria-label="Booking requests and fare control">
                     <thead>
@@ -1633,7 +1672,7 @@ export default function VayoApp() {
                       </tr>
                     </thead>
                     <tbody>
-                      {bookings.map((b) => (
+                      {filteredAdminBookings.map((b) => (
                         <tr key={b.id}>
                           <td>
                             <div style={{ fontWeight: 800, color: "var(--ink)" }}>#{b.id.slice(0, 7).toUpperCase()}</div>
