@@ -5875,3 +5875,31 @@ td { color: #38303d; }
     margin-right:16px;
   }
 }
+
+
+/* Native driver profile photo picker */
+.vayo-photo-upload-field { display:grid; gap:8px; }
+.vayo-photo-file-input {
+  position:absolute!important; width:1px!important; height:1px!important;
+  padding:0!important; margin:-1px!important; overflow:hidden!important;
+  clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important;
+}
+.vayo-photo-upload-control {
+  display:flex; align-items:center; gap:12px; min-height:70px;
+  padding:12px 14px; border:1px dashed var(--line,#d9d4dc);
+  border-radius:12px; background:var(--surface-soft,#faf9fb);
+  cursor:pointer; transition:border-color .18s ease,background .18s ease;
+}
+.vayo-photo-upload-control:hover { border-color:var(--accent,#527a45); background:var(--surface,#fff); }
+.vayo-photo-upload-icon {
+  display:grid; place-items:center; flex:none; width:40px; height:40px;
+  border-radius:10px; background:rgba(82,122,69,.1); color:var(--accent,#527a45);
+}
+.vayo-photo-upload-control > span:nth-child(2) { display:grid; gap:4px; min-width:0; flex:1; }
+.vayo-photo-upload-control strong { overflow-wrap:anywhere; color:var(--ink,#27232a); font-size:12px; }
+.vayo-photo-upload-control small { color:var(--muted,#817887); font-size:10px; }
+.vayo-photo-upload-action {
+  flex:none; padding:8px 12px; border-radius:8px;
+  background:#173c30; color:#fff; font-size:10px; font-weight:700;
+}
+.vayo-photo-file-input:focus-visible + .vayo-photo-upload-control { outline:2px solid var(--accent,#527a45); outline-offset:3px; }
