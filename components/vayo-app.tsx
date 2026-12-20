@@ -760,7 +760,8 @@ export default function VayoApp() {
         driver_name: null, driver_phone: null, tracking_token: trackingToken, review_submitted: false,
       }, ...current]);
 
-      setView("tracking");
+      setView("home");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       const reference = "#" + String(bookingId).slice(0, 7).toUpperCase();
       setNotice(trackingSaved
         ? "Booking request received! Your reference is " + reference + ". Your booking is saved on this device. VAYO will contact you on " + normalizedPhone + "."
