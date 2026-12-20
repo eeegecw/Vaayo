@@ -22,6 +22,7 @@ export type Database = {
           guest_phone: string | null
           destination: string | null
           driver_id: string | null
+          pending_driver_id: string | null
           duration_hours: number | null
           fare_set_by: string | null
           id: string
@@ -38,6 +39,7 @@ export type Database = {
           guest_phone?: string | null
           destination?: string | null
           driver_id?: string | null
+          pending_driver_id?: string | null
           duration_hours?: number | null
           fare_set_by?: string | null
           id?: string
