@@ -5831,3 +5831,47 @@ td { color: #38303d; }
   .vayo-driver-trip-route strong { font-size:11px; }
   .vayo-driver-trip-top { align-items:flex-start; }
 }
+
+
+/* Align driver trip filters with the panel content and keep the row tidy */
+.vayo-driver-trips-panel .data-panel-head {
+  padding-left:24px;
+  padding-right:24px;
+}
+.vayo-driver-trip-filters {
+  box-sizing:border-box;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  overflow:visible;
+  padding:0 24px 16px;
+  margin:0 0 16px;
+  border-bottom:1px solid var(--line,#e8e3eb);
+}
+.vayo-driver-trip-filters button {
+  min-height:40px;
+  padding:8px 14px;
+  line-height:1;
+  white-space:nowrap;
+}
+.vayo-driver-trip-list,
+.vayo-driver-trips-panel > .empty-state {
+  margin-left:24px;
+  margin-right:24px;
+}
+@media(max-width:700px) {
+  .vayo-driver-trips-panel .data-panel-head { padding-left:16px; padding-right:16px; }
+  .vayo-driver-trip-filters {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding:0 16px 14px;
+    margin-bottom:14px;
+    scrollbar-width:thin;
+  }
+  .vayo-driver-trip-list,
+  .vayo-driver-trips-panel > .empty-state {
+    margin-left:16px;
+    margin-right:16px;
+  }
+}
