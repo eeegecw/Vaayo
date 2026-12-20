@@ -6108,3 +6108,57 @@ td { color: #38303d; }
     padding:6px 9px;
   }
 }
+
+
+/* Live booking progress in customer history */
+.vayo-booking-progress {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;
+  width:min(390px,100%);
+  margin-top:9px;
+}
+.vayo-booking-progress-step {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  gap:5px;
+  min-width:0;
+  color:var(--muted,#8a8490);
+  text-align:center;
+}
+.vayo-booking-progress-step > span {
+  display:grid;
+  place-items:center;
+  width:19px;
+  height:19px;
+  border:1px solid var(--line,#ddd8df);
+  border-radius:50%;
+  background:var(--surface,#fff);
+  color:var(--muted,#8a8490);
+  font-size:9px;
+  font-weight:800;
+}
+.vayo-booking-progress-step.done > span {
+  border-color:#285b43;
+  background:#285b43;
+  color:#fff;
+}
+.vayo-booking-progress-step small {
+  max-width:54px;
+  font-size:7px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.vayo-booking-progress-step.done small { color:#315b43; font-weight:700; }
+.vayo-guest-progress {
+  grid-template-columns:repeat(7,minmax(0,1fr));
+}
+.status.driver_on_way {
+  color:#815a18;
+  background:#fff4d8;
+}
+@media(max-width:650px) {
+  .vayo-booking-progress { width:100%; gap:2px; }
+  .vayo-booking-progress-step small { font-size:6px; }
+}
