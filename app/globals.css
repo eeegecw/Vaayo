@@ -6162,3 +6162,20 @@ td { color: #38303d; }
   .vayo-booking-progress { width:100%; gap:2px; }
   .vayo-booking-progress-step small { font-size:6px; }
 }
+
+
+.vayo-booking-driver-details {
+  display:grid;
+  gap:4px;
+  margin-top:8px;
+  color:var(--ink,#27232a);
+  font-size:10px;
+}
+.vayo-booking-driver-details a {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--accent,#527a45);
+  text-decoration:none;
+  font-weight:700;
+}
