@@ -1215,39 +1215,26 @@ export default function VayoApp() {
 
       {view === "home" && (
         <>
-          <main className="hero vayo-poster-hero" id="home">
-            <div className="poster-title-wrap">
-              <h1 className="poster-title">
-                <span>THE VAYO</span>
-              </h1>
-            </div>
-
-            <div className="poster-headline-row">
-              <div className="poster-meta poster-meta-large">
-                <span>STARTING IN</span>
-                <strong>WAYANAD</strong>
-              </div>
-              <div className="poster-meta poster-meta-right poster-meta-large">
-                <span>YOUR TRIP, YOUR WAY</span>
-                <strong>ONE-WAY · HOURLY · FULL-DAY</strong>
-              </div>
-            </div>
-
-            <div className="poster-rule" />
-            <p className="poster-tagline">YOUR CAR. YOUR JOURNEY. OUR DRIVER.</p>
-            <p className="poster-subline">A PERSONAL DRIVER FOR THE CAR YOU ALREADY OWN.</p>
-
-            <div className="poster-main-row">
-              <div className="poster-cta-column poster-cta-left">
-                <span className="poster-cta-eyebrow">NEED A DRIVER?</span>
-                <strong>BOOK YOUR<br/>NEXT JOURNEY</strong>
-                <button className="poster-pill-button" onClick={() => document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                  BOOK A DRIVER <ArrowRight size={15}/>
-                </button>
-              </div>
-
-              <div className="poster-car-scene" aria-label="Illustration of a light-blue classic convertible car">
-                <svg className="poster-car-svg" viewBox="0 0 700 330" role="img" aria-labelledby="poster-car-title poster-car-desc">
+          <main className="vayo-premium-hero" id="home">
+  <div className="vayo-hero-copy">
+    <div className="vayo-hero-eyebrow"><span className="vayo-hero-eyebrow-dot"/> PERSONAL DRIVER SERVICE <span className="vayo-hero-eyebrow-divider"/> WAYANAD, KERALA</div>
+    <h1>Your car.<br/><em>Your journey.</em><br/>Our professional driver.</h1>
+    <p className="vayo-hero-description">Enjoy the freedom of your own car, with a professional driver ready when you need one. For everyday plans, long journeys and everything in between.</p>
+    <div className="vayo-hero-actions">
+      <button className="vayo-hero-primary" onClick={() => document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Book a driver <ArrowRight size={17}/></button>
+      <button className="vayo-hero-secondary" onClick={() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Explore services <ArrowUpRight size={16}/></button>
+    </div>
+    <div className="vayo-hero-trust">
+      <span><ShieldCheck size={15}/> Verified driver partners</span>
+      <i/>
+      <span><CalendarClock size={15}/> Book by trip, hour or day</span>
+    </div>
+  </div>
+  <div className="vayo-hero-art">
+    <div className="vayo-hero-art-top"><span>THE VAYO EXPERIENCE</span><span className="vayo-hero-art-index">01 — 03</span></div>
+    <div className="vayo-hero-orbit vayo-hero-orbit-one"/>
+    <div className="vayo-hero-orbit vayo-hero-orbit-two"/>
+    <div className="vayo-hero-car-wrap"><svg className="poster-car-svg" viewBox="0 0 700 330" role="img" aria-labelledby="poster-car-title poster-car-desc">
                   <title id="poster-car-title">VAYO classic convertible</title>
                   <desc id="poster-car-desc">A light-blue open-top car, drawn in a flat retro poster style.</desc>
                   <path className="poster-car-ground" d="M63 263 605 263 661 280 122 291Z"/>
@@ -1286,24 +1273,13 @@ export default function VayoApp() {
                     </g>
                     <path className="poster-car-top-highlight" d="M287 92q18-17 44-17h107q26 0 45 24"/>
                   </g>
-                </svg>
-              </div>
-
-              <div className="poster-cta-column poster-cta-right">
-                <span className="poster-cta-eyebrow">WANT TO DRIVE?</span>
-                <strong>JOIN THE<br/>VAYO NETWORK</strong>
-                <button className="poster-pill-button" onClick={() => user ? go("driver") : openAuth("signup")}>
-                  BECOME A DRIVER <ArrowUpRight size={15}/>
-                </button>
-              </div>
-            </div>
-
-            <div className="poster-bottom-rule" />
-            <div className="poster-bottom-meta">
-              <span>STARTING IN WAYANAD, KERALA</span>
-              <span>YOUR CAR STAYS YOURS <i>·</i> VAYO / 01</span>
-            </div>
-          </main>
+                </svg></div>
+    <div className="vayo-hero-road"/>
+    <div className="vayo-hero-art-bottom"><div><small>THE DRIVE IS YOURS</small><strong>We take the wheel.</strong></div><span className="vayo-hero-art-mark">V<span>.</span></span></div>
+    <div className="vayo-hero-float-card"><span className="vayo-hero-float-icon"><Navigation size={17}/></span><span><small>YOUR DRIVER, YOUR WAY</small><strong>One-way · Hourly · Full-day</strong></span><ArrowUpRight size={16}/></div>
+  </div>
+  <div className="vayo-hero-bottomline"><span>DESIGNED AROUND YOUR DAY</span><span>01 / PERSONAL MOBILITY, REIMAGINED</span></div>
+</main>
 
           <section className="vayo-stats-section" aria-label="VAYO service statistics">
             <div className="vayo-stats-heading">
