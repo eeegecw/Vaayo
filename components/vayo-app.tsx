@@ -26,6 +26,7 @@ type Booking = Omit<Tables<"bookings">, "service_type" | "customer_id"> & {
   service_type: ServiceType;
   customer: Pick<Tables<"profiles">, "full_name" | "phone">[];
   assigned_driver: Pick<Tables<"profiles">, "full_name" | "phone">[];
+  pending_driver_id: string | null;
 };
 type DriverApplication = Tables<"driver_applications">;
 type DriverProfile = Pick<Tables<"profiles">, "id" | "full_name" | "phone">;
@@ -552,7 +553,7 @@ export default function VayoApp() {
     setLoadingBookings(true);
     try {
       const { data, error } = await supabase.from("bookings")
-        .select("id,customer_id,guest_name,guest_phone,driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
+        .select("id,customer_id,guest_name,guest_phone,driver_id,pending_driver_id,service_type,pickup,destination,scheduled_at,duration_hours,status,quoted_fare,fare_set_by,created_at,customer:profiles!bookings_customer_id_fkey(full_name,phone),assigned_driver:profiles!bookings_driver_id_fkey(full_name,phone)")
         .order("created_at", { ascending: false }).limit(100);
       if (requestId !== bookingsRequestRef.current) return;
       if (error) {
@@ -823,6 +824,26 @@ export default function VayoApp() {
     setAdminBusyId("");
     if (error) setNotice(error.message);
     else { setNotice("Fare saved and sent to the customer."); await refreshBookings(); }
+  }
+
+  async function quoteAndReserveDriver(booking: Booking) {
+    if (!supabase || profile?.role !== "admin") return;
+    const amount = Number(quoteDrafts[booking.id]);
+    const driverId = assignDrafts[booking.id];
+    if (!Number.isFinite(amount) || amount <= 0) { setNotice("Enter a valid fare greater than zero."); return; }
+    if (!driverId) { setNotice("Choose an approved driver before sending the quote."); return; }
+    setAdminBusyId(booking.id);
+    const { error } = await supabase.rpc("admin_set_booking_quote_and_reserve_driver", {
+      p_booking_id: booking.id,
+      p_amount: amount,
+      p_driver_id: driverId,
+    });
+    setAdminBusyId("");
+    if (error) setNotice(error.message);
+    else {
+      setNotice("Quote sent. The selected driver is reserved and will be notified only if the customer accepts.");
+      await refreshBookings();
+    }
   }
 
   async function assignDriver(booking: Booking) {
@@ -1752,7 +1773,7 @@ export default function VayoApp() {
                         <th>SCHEDULED DATE / TIME</th>
                         <th>DURATION</th>
                         <th>STATUS</th>
-                        <th>SET FARE (₹)</th>
+                        <th>FARE &amp; DRIVER RESERVATION</th>
                         <th>DRIVER</th>
                       </tr>
                     </thead>
@@ -1789,9 +1810,13 @@ export default function VayoApp() {
                           <td><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></td>
                           <td>
                             {b.status === "requested" ? (
-                              <div className="inline-control">
-                                <input aria-label={`Fare in rupees for booking ${b.id.slice(0, 7)}`} type="number" min="1" placeholder="Amount" value={quoteDrafts[b.id] ?? ""} onChange={(e) => setQuoteDrafts({ ...quoteDrafts, [b.id]: e.target.value })} />
-                                <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void updateQuote(b)}>Quote</button>
+                              <div className="inline-control" style={{ minWidth: 190, flexDirection: "column", alignItems: "stretch" }}>
+                                <input aria-label={`Fare in rupees for booking ${b.id.slice(0, 7)}`} type="number" min="1" placeholder="Enter fare (₹)" value={quoteDrafts[b.id] ?? ""} onChange={(e) => setQuoteDrafts({ ...quoteDrafts, [b.id]: e.target.value })} />
+                                <select aria-label={`Reserve driver for booking ${b.id.slice(0, 7)}`} value={assignDrafts[b.id] ?? ""} onChange={(e) => setAssignDrafts({ ...assignDrafts, [b.id]: e.target.value })}>
+                                  <option value="">Choose approved driver</option>
+                                  {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name || d.phone || d.id.slice(0, 6)}</option>)}
+                                </select>
+                                <button className="small-button" disabled={adminBusyId === b.id || drivers.length === 0} onClick={() => void quoteAndReserveDriver(b)}>{adminBusyId === b.id ? "Sending…" : "Send Quote & Reserve Driver"}</button>
                               </div>
                             ) : b.quoted_fare !== null ? rupees(b.quoted_fare) : "—"}
                           </td>
@@ -1806,14 +1831,8 @@ export default function VayoApp() {
                                   </a>
                                 ) : null}
                               </>
-                            ) : b.status === "confirmed" ? (
-                              <div className="inline-control">
-                                <select aria-label={`Select driver for booking ${b.id.slice(0, 7)}`} value={assignDrafts[b.id] ?? ""} onChange={(e) => setAssignDrafts({ ...assignDrafts, [b.id]: e.target.value })}>
-                                  <option value="">Choose driver</option>
-                                  {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name || d.phone || d.id.slice(0, 6)}</option>)}
-                                </select>
-                                <button className="small-button" disabled={adminBusyId === b.id || drivers.length === 0} onClick={() => void assignDriver(b)}>Assign</button>
-                              </div>
+                            ) : b.pending_driver_id ? (
+                              <div style={{ fontWeight: 700, color: "var(--muted)" }}>Reserved: {drivers.find((d) => d.id === b.pending_driver_id)?.full_name || "Selected driver"}<small style={{ display: "block", marginTop: 4 }}>Awaiting customer acceptance</small></div>
                             ) : "Not assigned"}
                           </td>
                         </tr>
