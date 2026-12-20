@@ -171,6 +171,8 @@ export default function VayoApp() {
   const [analyticsError, setAnalyticsError] = useState("");
   const [driverDirectory, setDriverDirectory] = useState<DriverDirectoryEntry[]>([]);
   const [driverPhotoUrl, setDriverPhotoUrl] = useState("");
+  const [driverPhotoFile, setDriverPhotoFile] = useState<File | null>(null);
+  const [driverPhotoPreview, setDriverPhotoPreview] = useState("");
   const [driverExperience, setDriverExperience] = useState("0");
   const [driverBio, setDriverBio] = useState("");
   const [driverProfileBusy, setDriverProfileBusy] = useState(false);
@@ -438,12 +440,23 @@ export default function VayoApp() {
     event.preventDefault();
     if (!supabase || !user || profile?.role !== "driver") return;
     setDriverProfileBusy(true);
+    let photoUrl = driverPhotoUrl.trim() || null;
+    if (driverPhotoFile) {
+      const extension = driverPhotoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const safeExtension = ["jpg","jpeg","png","webp"].includes(extension) ? extension : "jpg";
+      const filePath = user.id + "/profile-" + Date.now() + "." + safeExtension;
+      const { error: uploadError } = await supabase.storage.from("driver-photos").upload(filePath, driverPhotoFile, { cacheControl: "3600", contentType: driverPhotoFile.type, upsert: false });
+      if (uploadError) { setDriverProfileBusy(false); setNotice("Photo upload failed: " + uploadError.message); return; }
+      const { data } = supabase.storage.from("driver-photos").getPublicUrl(filePath);
+      photoUrl = data.publicUrl;
+    }
     const { error } = await supabase.from("driver_profiles").upsert({
-      user_id: user.id, photo_url: driverPhotoUrl.trim() || null,
+      user_id: user.id, photo_url: photoUrl,
       experience_years: Math.max(0, Math.min(60, Number(driverExperience) || 0)),
       bio: driverBio.trim() || null, updated_at: new Date().toISOString(),
     });
     setDriverProfileBusy(false);
+    if (!error) { setDriverPhotoUrl(photoUrl || ""); setDriverPhotoFile(null); setDriverPhotoPreview(""); }
     setNotice(error ? error.message : "Your driver profile has been updated.");
   }
 
@@ -1582,12 +1595,25 @@ export default function VayoApp() {
               <div className="data-panel-head"><div><h3>Professional driver profile</h3><span className="section-sub">This information helps customers recognise their assigned driver.</span></div><span className="vayo-driver-verified"><ShieldCheck size={12}/> Verified partner</span></div>
               <div className="vayo-driver-profile-layout">
                 <div className="vayo-driver-profile-preview">
-                  {driverPhotoUrl.trim() ? <img src={driverPhotoUrl} alt="Your driver profile" onError={(e) => { e.currentTarget.style.display = "none"; }}/> : <span className="vayo-driver-avatar-fallback">{(profile?.full_name || "V").trim().charAt(0).toUpperCase()}</span>}
+                  {(driverPhotoPreview || driverPhotoUrl.trim()) ? <img src={driverPhotoPreview || driverPhotoUrl} alt="Your driver profile"/> : <span className="vayo-driver-avatar-fallback">{(profile?.full_name || "V").trim().charAt(0).toUpperCase()}</span>}
                   <strong>{profile?.full_name || "VAYO driver"}</strong><span>{driverExperience || "0"} years driving experience</span>
                   <small><ShieldCheck size={12}/> VAYO verified driver</small>
                 </div>
                 <form className="vayo-driver-profile-form" onSubmit={saveDriverProfile}>
-                  <div className="field"><label htmlFor="driver-photo-url">PROFILE PHOTO URL</label><input id="driver-photo-url" type="url" value={driverPhotoUrl} onChange={(e) => setDriverPhotoUrl(e.target.value)} placeholder="Paste a public image URL"/></div>
+                  <div className="field vayo-photo-upload-field">
+  <label htmlFor="driver-photo-file">PROFILE PHOTO</label>
+  <label className="vayo-photo-upload-control" htmlFor="driver-photo-file">
+    <span className="vayo-photo-upload-icon"><Users size={18}/></span>
+    <span><strong>{driverPhotoFile ? driverPhotoFile.name : "Choose a photo"}</strong><small>JPG, PNG or WEBP · Maximum 5 MB</small></span>
+    <span className="vayo-photo-upload-action">Browse</span>
+  </label>
+  <input className="vayo-photo-file-input" id="driver-photo-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => {
+    const file = e.target.files?.[0]; if (!file) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { setNotice("Choose a JPG, PNG or WEBP image up to 5 MB."); e.currentTarget.value = ""; return; }
+    setDriverPhotoFile(file); setDriverPhotoPreview(URL.createObjectURL(file));
+  }}/>
+  {driverPhotoFile && <button type="button" className="small-button" onClick={() => { setDriverPhotoFile(null); setDriverPhotoPreview(""); const input = document.getElementById("driver-photo-file") as HTMLInputElement | null; if (input) input.value = ""; }}>Remove selected photo</button>}
+</div>
                   <div className="field"><label htmlFor="driver-experience">YEARS OF DRIVING EXPERIENCE</label><input id="driver-experience" type="number" min="0" max="60" value={driverExperience} onChange={(e) => setDriverExperience(e.target.value)} required/></div>
                   <div className="field"><label htmlFor="driver-bio">ABOUT YOU</label><textarea id="driver-bio" rows={3} maxLength={280} value={driverBio} onChange={(e) => setDriverBio(e.target.value)} placeholder="Introduce yourself to VAYO customers…"/></div>
                   <small className="vayo-driver-form-hint">Use a clear, professional photo and a short introduction. Your name and phone number come from your VAYO account.</small>
