@@ -1351,24 +1351,20 @@ export default function VayoApp() {
                     <span><strong>{item.title}</strong><small>{item.id === "one_way" ? "One destination to another" : item.id === "hourly" ? "Keep a driver by the hour" : "A driver for the whole day"}</small></span>
                   </button>)}
                 </div>
-                <div className="vayo-booking-section-heading"><span>01 / CONTACT</span><h4>Who should we contact?</h4></div>
                 <div className="field-grid">
                   <div className="field"><label htmlFor="customer-name">FULL NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
                   <div className="field"><label htmlFor="customer-phone">MOBILE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="10-digit mobile number" pattern="[+]?[0-9\\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
-                <div className="vayo-booking-section-heading"><span>02 / JOURNEY</span><h4>Where should the driver meet you?</h4></div>
                 <div className="field-grid">
                   {user && savedLocations.length > 0 && <div className="vayo-saved-quick"><div className="vayo-saved-quick-head"><Bookmark size={13}/> SAVED LOCATIONS <span>Tap to fill a trip field</span></div><div className="vayo-saved-chips">{savedLocations.map((location) => <div className="vayo-saved-chip" key={location.id}><strong>{location.label}</strong><span>{location.address}</span><button type="button" onClick={() => setPickup(location.address)}>Pickup</button><button type="button" onClick={() => setDestination(location.address)}>Drop</button></div>)}</div></div>}
                   <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Enter pickup address or landmark" autoComplete="street-address" required/></div>
                   <div className="field"><label htmlFor="destination">DESTINATION {service !== "one_way" && "(OPTIONAL)"}</label><input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Enter destination" required={service === "one_way"}/></div>
                 </div>
-                <div className="vayo-booking-section-heading"><span>03 / SCHEDULE</span><h4>When do you need the driver?</h4></div>
                 <div className="vayo-schedule-grid">
                   {service === "hourly" && <div className="field"><label htmlFor="duration">DRIVER DURATION</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
                   {service === "full_day" && <div className="field"><label htmlFor="duration-days">DRIVER DURATION</label><select id="duration-days" value={durationDays} onChange={(e) => setDurationDays(e.target.value)}>{Array.from({ length: 30 }, (_, i) => i + 1).map((days) => <option key={days} value={String(days)}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>}
                   <div className="field"><label htmlFor="datetime">DATE &amp; TIME</label><input id="datetime" type="datetime-local" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/><small className="vayo-field-hint">Leave blank if you need the earliest available driver.</small></div>
                 </div>
-                <div className="vayo-booking-section-heading"><span>04 / REVIEW</span><h4>Your booking summary</h4></div>
                 <div className="vayo-booking-summary" aria-live="polite">
                   <div className="vayo-booking-summary-top"><span>YOUR REQUEST</span><span className="vayo-booking-summary-badge">VAYO DRIVER</span></div>
                   <div className="vayo-booking-summary-route"><div><small>PICKUP</small><strong>{pickup.trim() || "Pickup location"}</strong></div><ArrowRight size={16}/><div><small>DESTINATION</small><strong>{destination.trim() || (service === "one_way" ? "Add destination" : "Flexible route")}</strong></div></div>
