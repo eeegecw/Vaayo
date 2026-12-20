@@ -702,8 +702,8 @@ export default function VayoApp() {
       return;
     }
 
-    const normalizedPhone = customerPhone.replace(/[\\s()-]/g, "");
-    if (!customerName.trim() || !/^\\+?[0-9]{10,15}$/.test(normalizedPhone)) {
+    const normalizedPhone = customerPhone.replace(/[\s()-]/g, "");
+    if (!customerName.trim() || !/^\+?[0-9]{10,15}$/.test(normalizedPhone)) {
       setNotice("Enter your full name and a valid phone number (10–15 digits, with country code if needed).");
       return;
     }
@@ -1432,7 +1432,7 @@ export default function VayoApp() {
                 </div>
                 <div className="field-grid">
                   <div className="field"><label htmlFor="customer-name">FULL NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
-                  <div className="field"><label htmlFor="customer-phone">MOBILE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="10-digit mobile number" pattern="[+]?[0-9\\s()-]{10,20}" maxLength={20} required/></div>
+                  <div className="field"><label htmlFor="customer-phone">MOBILE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="10-digit mobile number" pattern="[+]?[0-9\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
                 <div className="field-grid">
                   {user && savedLocations.length > 0 && <div className="vayo-saved-quick"><div className="vayo-saved-quick-head"><Bookmark size={13}/> SAVED LOCATIONS <span>Tap to fill a trip field</span></div><div className="vayo-saved-chips">{savedLocations.map((location) => <div className="vayo-saved-chip" key={location.id}><strong>{location.label}</strong><span>{location.address}</span><button type="button" onClick={() => setPickup(location.address)}>Pickup</button><button type="button" onClick={() => setDestination(location.address)}>Drop</button></div>)}</div></div>}
