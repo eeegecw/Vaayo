@@ -5770,3 +5770,64 @@ td { color: #38303d; }
   .vayo-admin-booking-filters .field:first-child { grid-column:auto; }
   .vayo-admin-booking-filters .small-button { width:100%; }
 }
+
+
+/* VAYO driver partner workspace */
+.vayo-driver-welcome {
+  display:flex; align-items:center; justify-content:space-between; gap:22px;
+  padding:26px 28px; margin:0 0 18px; border-radius:16px;
+  color:#f5f7ef; background:linear-gradient(120deg,#102d25,#1d4939);
+}
+.vayo-driver-welcome-copy { min-width:0; }
+.vayo-driver-kicker { color:#c9e88b; font-size:9px; font-weight:800; letter-spacing:.16em; }
+.vayo-driver-welcome h2 { margin:8px 0 6px; color:#fff; font:500 clamp(24px,3vw,34px)/1.12 "Newsreader",Georgia,serif; }
+.vayo-driver-welcome p { margin:0; color:#d0ded4; font-size:12px; line-height:1.6; }
+.vayo-driver-welcome-badge { display:flex; align-items:center; gap:8px; flex:none; padding:9px 12px; border:1px solid rgba(216,241,159,.28); border-radius:30px; color:#d8f19f; font-size:10px; font-weight:700; }
+.vayo-driver-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:0 0 20px; }
+.vayo-driver-kpis article { display:grid; gap:7px; padding:17px; border:1px solid var(--line,#e8e3eb); border-radius:13px; background:var(--surface,#fff); }
+.vayo-driver-kpi-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--surface-soft,#f6f5f7); color:var(--accent,#527a45); }
+.vayo-driver-kpis article small { color:var(--muted,#817887); font-size:9px; font-weight:800; letter-spacing:.12em; }
+.vayo-driver-kpis article strong { color:var(--ink,#27232a); font-size:24px; line-height:1.15; }
+.vayo-driver-kpis article > span:last-child { color:var(--muted,#817887); font-size:10px; }
+.vayo-driver-profile-layout { display:grid; grid-template-columns:minmax(180px,.72fr) minmax(0,1.5fr); gap:22px; align-items:start; }
+.vayo-driver-profile-preview { display:flex; align-items:center; flex-direction:column; gap:8px; padding:22px 14px; border:1px solid var(--line,#e8e3eb); border-radius:13px; background:var(--surface-soft,#faf9fb); text-align:center; }
+.vayo-driver-profile-preview img,.vayo-driver-avatar-fallback { display:grid; place-items:center; width:94px; height:94px; border-radius:50%; object-fit:cover; background:#173c30; color:#d5f28a; font-size:35px; font-weight:700; }
+.vayo-driver-profile-preview strong { color:var(--ink,#27232a); font-size:15px; }
+.vayo-driver-profile-preview > span:not(.vayo-driver-avatar-fallback) { color:var(--muted,#817887); font-size:11px; }
+.vayo-driver-profile-preview small { display:flex; align-items:center; gap:5px; color:#527a45; font-size:10px; font-weight:700; }
+.vayo-driver-profile-form { display:grid; gap:13px; }
+.vayo-driver-profile-form .field { margin:0; }
+.vayo-driver-form-hint { color:var(--muted,#817887); font-size:10px; line-height:1.5; }
+.vayo-driver-trip-filters { display:flex; gap:7px; overflow-x:auto; padding:0 0 14px; margin-bottom:12px; border-bottom:1px solid var(--line,#e8e3eb); }
+.vayo-driver-trip-filters button { display:flex; align-items:center; gap:7px; flex:none; padding:8px 11px; border:1px solid var(--line,#e8e3eb); border-radius:22px; background:transparent; color:var(--muted,#817887); font-size:10px; font-weight:700; cursor:pointer; }
+.vayo-driver-trip-filters button.active { border-color:#234d3b; background:#173c30; color:#fff; }
+.vayo-driver-trip-filters button b { display:grid; place-items:center; min-width:17px; height:17px; padding:0 4px; border-radius:10px; background:rgba(255,255,255,.16); font-size:9px; }
+.vayo-driver-trip-list { display:grid; gap:12px; }
+.vayo-driver-trip-card { display:grid; gap:14px; padding:17px; border:1px solid var(--line,#e8e3eb); border-radius:13px; background:var(--surface,#fff); }
+.vayo-driver-trip-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.vayo-driver-trip-top > div,.vayo-driver-trip-customer > div { display:grid; gap:5px; }
+.vayo-driver-trip-id,.vayo-driver-trip-route small,.vayo-driver-trip-customer small { color:var(--muted,#817887); font-size:8px; font-weight:800; letter-spacing:.12em; }
+.vayo-driver-trip-top strong { color:var(--ink,#27232a); font-size:12px; }
+.vayo-driver-trip-route { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px; padding:13px; border-radius:10px; background:var(--surface-soft,#faf9fb); }
+.vayo-driver-trip-route > div { display:grid; gap:5px; min-width:0; }
+.vayo-driver-trip-route strong { overflow-wrap:anywhere; color:var(--ink,#27232a); font-size:12px; line-height:1.4; }
+.vayo-driver-trip-route > svg { color:var(--muted,#817887); }
+.vayo-driver-trip-details { display:flex; flex-wrap:wrap; gap:9px 18px; }
+.vayo-driver-trip-details span { display:flex; align-items:center; gap:6px; color:var(--muted,#817887); font-size:10px; }
+.vayo-driver-trip-customer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid var(--line,#e8e3eb); }
+.vayo-driver-trip-customer strong { color:var(--ink,#27232a); font-size:11px; }
+.vayo-driver-trip-customer a,.vayo-driver-trip-actions a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+.vayo-driver-trip-customer a { color:var(--accent,#527a45); font-size:10px; font-weight:700; }
+.vayo-driver-trip-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.vayo-driver-trip-actions .small-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:35px; }
+@media(max-width:700px) {
+  .vayo-driver-welcome { align-items:flex-start; flex-direction:column; padding:21px; }
+  .vayo-driver-kpis { grid-template-columns:1fr; }
+  .vayo-driver-profile-layout { grid-template-columns:1fr; }
+  .vayo-driver-profile-preview { flex-direction:row; flex-wrap:wrap; justify-content:flex-start; text-align:left; }
+  .vayo-driver-profile-preview img,.vayo-driver-avatar-fallback { width:65px; height:65px; font-size:25px; }
+  .vayo-driver-profile-preview small { width:100%; justify-content:center; }
+  .vayo-driver-trip-route { gap:8px; padding:10px; }
+  .vayo-driver-trip-route strong { font-size:11px; }
+  .vayo-driver-trip-top { align-items:flex-start; }
+}
