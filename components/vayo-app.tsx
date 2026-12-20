@@ -994,7 +994,7 @@ export default function VayoApp() {
           <div className="nav-account">
             {user ? (
               <>
-                <button className="nav-login" onClick={() => go("tracking")}>My bookings</button>
+                <button className="nav-login" onClick={() => go("bookings")}>My bookings</button>
                 {profile?.role === "admin" ? <button className="nav-login" onClick={() => go("admin")}>Admin desk</button> : profile?.role === "driver" ? <button className="nav-login" onClick={() => go("driver")}>Driver desk</button> : <button className="nav-login" onClick={() => goToHomeSection("book-driver")}>Book a driver</button>}
                 <button className="nav-signup" onClick={signOut}>Sign out</button>
               </>
@@ -1150,7 +1150,7 @@ export default function VayoApp() {
             </nav>
 
             <div className="mobile-nav-bottom">
-              <button className="mobile-login" onClick={() => go("tracking")}>My bookings</button>
+              <button className="mobile-login" onClick={() => go(user ? "bookings" : "tracking")}>My bookings</button>
               {!user && <button className="mobile-login" onClick={() => openAuth("signin")}>Already have an account? <strong>Log in</strong></button>}
               {user && <button className="mobile-login" onClick={signOut}>Sign out</button>}
               <span>Your car. Your journey. Our driver.</span>
