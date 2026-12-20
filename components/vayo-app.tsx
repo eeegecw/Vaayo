@@ -44,7 +44,23 @@ const services: { id: ServiceType; title: string; description: string }[] = [
   { id: "full_day", title: "Per day", description: "A dedicated driver at ₹2,000 per day." },
 ];
 
-const prettyStatus = (status: string) => status.replaceAll("_", " ");
+const bookingStages = ["requested", "quoted", "confirmed", "assigned", "driver_on_way", "in_progress", "completed"];
+const bookingStageLabels: Record<string, string> = {
+  requested: "Booking received", quoted: "Fare shared", confirmed: "Booking confirmed",
+  assigned: "Driver assigned", driver_on_way: "Driver on the way",
+  in_progress: "Trip started", completed: "Trip completed",
+  declined: "Booking declined", cancelled: "Booking cancelled",
+};
+const prettyStatus = (status: string) => bookingStageLabels[status] ?? status.replaceAll("_", " ");
+const BookingProgress = ({ status }: { status: string }) => {
+  const current = bookingStages.indexOf(status);
+  if (current < 0) return null;
+  return <div className="vayo-booking-progress" aria-label={bookingStageLabels[status] + " — booking progress"}>
+    {bookingStages.map((stage, index) => <div key={stage} className={index <= current ? "vayo-booking-progress-step done" : "vayo-booking-progress-step"}>
+      <span>{index < current ? "✓" : index + 1}</span><small>{bookingStageLabels[stage]}</small>
+    </div>)}
+  </div>;
+};
 const rupees = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 const formatDateTime = (value: string | null, fallback: string) => {
   if (!value) return fallback;
@@ -300,7 +316,7 @@ export default function VayoApp() {
     let active = true;
     const load = async () => { setGuestBookingsLoading(true); const { data, error } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens }); if (!active) return; if (!error) setGuestBookings((data ?? []) as GuestBookingProgress[]); setGuestBookingsLoading(false); };
     void load();
-    const timer = window.setInterval(() => { void load(); }, 15000);
+    const timer = window.setInterval(() => { void load(); }, 5000);
     return () => { active = false; window.clearInterval(timer); };
   }, [supabase, guestTrackingTokens]);
 
@@ -590,6 +606,18 @@ export default function VayoApp() {
     if (profile?.role === "customer") { void refreshDriverData(); void refreshSavedLocations(); }
     if (profile?.role === "admin") void refreshAdminData();
   }, [user, profile?.role, refreshBookings, refreshDriverData, refreshAdminData, refreshSupportRequests, refreshSavedLocations]);
+
+  useEffect(() => {
+    if (!supabase || !user) return;
+    let active = true;
+    const client = supabase;
+    const channel = client.channel("vayo-booking-updates-" + user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => {
+        if (active) void refreshBookings();
+      })
+      .subscribe();
+    return () => { active = false; void client.removeChannel(channel); };
+  }, [supabase, user, refreshBookings]);
 
   const refreshAdminAnalytics = useCallback(async () => {
     if (!supabase || profile?.role !== "admin") return;
@@ -882,7 +910,7 @@ export default function VayoApp() {
     setAdminBusyId("");
   }
 
-  async function driverProgress(bookingId: string, nextStatus: "in_progress" | "completed") {
+  async function driverProgress(bookingId: string, nextStatus: "driver_on_way" | "in_progress" | "completed") {
     if (!supabase) return;
     setAdminBusyId(bookingId);
     const { error } = await supabase.rpc("driver_update_booking_status", {
@@ -904,10 +932,10 @@ export default function VayoApp() {
       && (adminBookingService === "all" || b.service_type === adminBookingService);
   });
   const assignedBookings = bookings.filter((b) => b.driver_id === user?.id);
-  const driverActiveTrips = assignedBookings.filter((b) => ["assigned","in_progress"].includes(b.status));
+  const driverActiveTrips = assignedBookings.filter((b) => ["assigned","driver_on_way","in_progress"].includes(b.status));
   const driverCompletedTrips = assignedBookings.filter((b) => b.status === "completed");
   const driverCompletedFareValue = driverCompletedTrips.reduce((sum,b) => sum + Number(b.quoted_fare ?? 0),0);
-  const visibleDriverTrips = assignedBookings.filter((b) => driverTripFilter === "all" || (driverTripFilter === "active" ? ["assigned","in_progress"].includes(b.status) : driverTripFilter === "completed" ? b.status === "completed" : b.status === driverTripFilter));
+  const visibleDriverTrips = assignedBookings.filter((b) => driverTripFilter === "all" || (driverTripFilter === "active" ? ["assigned","driver_on_way","in_progress"].includes(b.status) : driverTripFilter === "completed" ? b.status === "completed" : b.status === driverTripFilter));
   const pendingCount = bookings.filter((b) => b.status === "requested").length;
   const revenueQuotes = bookings.filter((b) => b.quoted_fare !== null).length;
   const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -1479,8 +1507,8 @@ export default function VayoApp() {
             <div className="data-panel-head"><div><h3>Your booking progress</h3><span className="section-sub">Private device-based access · No customer login required</span></div><div className="inline-control"><button className="small-button" onClick={() => { setGuestBookingsLoading(true); void supabase?.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens }).then(({data,error}) => { if (!error) setGuestBookings((data ?? []) as GuestBookingProgress[]); setGuestBookingsLoading(false); }); }}>Refresh</button><button className="small-button" style={{background:"#eee",color:"#555"}} onClick={() => { setGuestTrackingTokens([]); setGuestBookings([]); try { localStorage.removeItem("vayo_guest_booking_tokens_v1"); } catch {} }}>Clear this device</button></div></div>
             {guestBookingsLoading && guestBookings.length === 0 ? <div className="empty-state"><Loader2 size={20} className="spinner"/><p>Loading your bookings…</p></div> : guestBookings.length === 0 ? <div className="empty-state"><CarFront size={22}/><p>No bookings saved on this device yet.</p><button className="small-button" onClick={() => goToHomeSection("book-driver")}>Request a driver</button></div> : <div className="vayo-guest-booking-list">
               {guestBookings.map((b) => {
-                const stages = ["requested", "quoted", "confirmed", "assigned", "in_progress", "completed"];
-                const labels: Record<string,string> = { requested: "Request received", quoted: "Fare shared", confirmed: "Quote accepted", assigned: "Driver assigned", in_progress: "Trip in progress", completed: "Trip completed", declined: "Quote declined", cancelled: "Booking cancelled" };
+                const stages = bookingStages;
+                const labels = bookingStageLabels;
                 const current = stages.indexOf(b.status);
                 const terminal = b.status === "cancelled" || b.status === "declined";
                 return <article className="vayo-guest-booking" key={b.id}>
@@ -1521,7 +1549,7 @@ export default function VayoApp() {
             </article>)}</div>}
           </section>
           <div className="data-panel"><div className="data-panel-head"><h3>Booking history</h3><button className="small-button" onClick={() => void refreshBookings()}><Bell size={12}/> Refresh</button></div>
-            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? (b.service_type === "full_day" ? ` · ${b.duration_hours / 24} day(s)` : ` · ${b.duration_hours}h`) : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span>}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
+            {loadingBookings ? <div className="empty-state"><Loader2 className="spinner" size={20}/><p>Loading bookings…</p></div> : myBookings.length === 0 ? <div className="empty-state"><span className="empty-icon"><CarFront size={22}/></span><div>No bookings yet</div><p>Your driver requests will appear here.</p></div> : <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>SERVICE</th><th>JOURNEY</th><th>DATE</th><th>FARE</th><th>STATUS / ACTION</th></tr></thead><tbody>{myBookings.map((b) => <tr key={b.id}><td>#{b.id.slice(0, 7).toUpperCase()}</td><td>{services.find((s) => s.id === b.service_type)?.title ?? b.service_type}{b.duration_hours ? (b.service_type === "full_day" ? ` · ${b.duration_hours / 24} day(s)` : ` · ${b.duration_hours}h`) : ""}</td><td>{b.pickup} → {b.destination || "Flexible"}</td><td>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "AS SOON AS POSSIBLE"}</td><td>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Pending"}</td><td>{b.status === "quoted" && b.customer_id === user?.id ? <div className="inline-control"><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToQuote(b.id, true)}>{adminBusyId === b.id ? "Please wait…" : "Accept"}</button><button className="small-button" disabled={adminBusyId === b.id} style={{ background: "#eee", color: "#555" }} onClick={() => void respondToQuote(b.id, false)}>Decline</button></div> : <span className={`status ${b.status}`}>{prettyStatus(b.status)}</span><BookingProgress status={b.status}/ >}{b.status === "completed" && <button className="small-button vayo-receipt-button" onClick={() => setSelectedReceipt(b)} title="Generate digital receipt"><FileText size={12}/> Receipt</button>}</td></tr>)}</tbody></table></div>}
           </div>
           <section className="data-panel vayo-saved-panel">
             <div className="data-panel-head"><div><h3>Saved locations</h3><span className="section-sub">Keep Home, Work and favourite places ready for your next booking.</span></div><span className="vayo-review-verified"><Bookmark size={13}/> PRIVATE TO YOU</span></div>
@@ -1624,14 +1652,14 @@ export default function VayoApp() {
             <section className="data-panel vayo-driver-trips-panel">
               <div className="data-panel-head"><div><h3>My trips</h3><span className="section-sub">View schedules, contact customers and update trip progress.</span></div><button className="small-button" onClick={() => void refreshBookings()}><Navigation size={13}/> Refresh trips</button></div>
               <div className="vayo-driver-trip-filters">
-                {[{id:"active",label:"Active"},{id:"assigned",label:"New assignments"},{id:"in_progress",label:"In progress"},{id:"completed",label:"Completed"},{id:"all",label:"All trips"}].map((item) => <button type="button" key={item.id} className={driverTripFilter === item.id ? "active" : ""} onClick={() => setDriverTripFilter(item.id)}>{item.label}{item.id === "active" ? <b>{driverActiveTrips.length}</b> : item.id === "completed" ? <b>{driverCompletedTrips.length}</b> : null}</button>)}
+                {[{id:"active",label:"Active"},{id:"assigned",label:"New assignments"},{id:"driver_on_way",label:"On the way"},{id:"in_progress",label:"In progress"},{id:"completed",label:"Completed"},{id:"all",label:"All trips"}].map((item) => <button type="button" key={item.id} className={driverTripFilter === item.id ? "active" : ""} onClick={() => setDriverTripFilter(item.id)}>{item.label}{item.id === "active" ? <b>{driverActiveTrips.length}</b> : item.id === "completed" ? <b>{driverCompletedTrips.length}</b> : null}</button>)}
               </div>
               {visibleDriverTrips.length === 0 ? <div className="empty-state"><span className="empty-icon"><Navigation size={21}/></span><div>{assignedBookings.length === 0 ? "No assigned trips yet" : "No trips in this category"}</div><p>{assignedBookings.length === 0 ? "New trips assigned by VAYO will appear here." : "Choose another filter to see your other trips."}</p></div> : <div className="vayo-driver-trip-list">{visibleDriverTrips.map((b) => <article className="vayo-driver-trip-card" key={b.id}>
                 <div className="vayo-driver-trip-top"><div><span className="vayo-driver-trip-id">BOOKING #{b.id.slice(0,7).toUpperCase()}</span><strong>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "As soon as possible"}</strong></div><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></div>
                 <div className="vayo-driver-trip-route"><div><small>PICKUP</small><strong>{b.pickup}</strong></div><ArrowRight size={17}/><div><small>DESTINATION</small><strong>{b.destination || "Flexible route"}</strong></div></div>
                 <div className="vayo-driver-trip-details"><span><CarFront size={14}/>{services.find((item) => item.id === b.service_type)?.title ?? b.service_type}</span><span><Wallet size={14}/>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Fare not set"}</span><span><Clock3 size={14}/>{b.service_type === "hourly" ? `${b.duration_hours ?? "—"} hours` : b.service_type === "full_day" ? `${b.duration_hours ? b.duration_hours/24 : 1} day(s)` : "One journey"}</span></div>
                 <div className="vayo-driver-trip-customer"><div><small>CUSTOMER</small><strong>{b.customer?.[0]?.full_name || b.guest_name || "Customer"}</strong></div>{(b.customer?.[0]?.phone || b.guest_phone) && <a href={`tel:${b.customer?.[0]?.phone || b.guest_phone}`}><Phone size={14}/> Call customer</a>}</div>
-                <div className="vayo-driver-trip-actions"><a className="small-button" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.pickup)}`} target="_blank" rel="noreferrer"><MapPin size={13}/> Directions to pickup</a>{b.status === "assigned" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id,"in_progress")}>{adminBusyId === b.id ? "Updating…" : "Start trip"}</button> : b.status === "in_progress" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id,"completed")}>{adminBusyId === b.id ? "Updating…" : "Complete trip"}</button> : null}</div>
+                <div className="vayo-driver-trip-actions"><a className="small-button" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.pickup)}`} target="_blank" rel="noreferrer"><MapPin size={13}/> Directions to pickup</a>{b.status === "assigned" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id,"driver_on_way")}>{adminBusyId === b.id ? "Updating…" : "Driver on the way"}</button> : b.status === "driver_on_way" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id,"in_progress")}>{adminBusyId === b.id ? "Updating…" : "Start trip"}</button> : b.status === "in_progress" ? <button className="small-button" disabled={adminBusyId === b.id} onClick={() => void driverProgress(b.id,"completed")}>{adminBusyId === b.id ? "Updating…" : "Complete trip"}</button> : null}</div>
               </article>)}</div>}
             </section>
           </>}
@@ -1697,7 +1725,7 @@ export default function VayoApp() {
               <section className="data-panel admin-status-panel">
                 <div className="data-panel-head"><h3>Booking snapshot</h3><span className="admin-panel-caption">Current records</span></div>
                 <div className="admin-status-list">
-                  {(["requested","quoted","confirmed","assigned","in_progress","completed","declined","cancelled"] as const).map((status) => <div className="admin-status-row" key={status}><span><i className={`admin-status-dot ${status}`}/>{prettyStatus(status)}</span><strong>{bookings.filter((b) => b.status === status).length}</strong></div>)}
+                  {(["requested","quoted","confirmed","assigned","driver_on_way","in_progress","completed","declined","cancelled"] as const).map((status) => <div className="admin-status-row" key={status}><span><i className={`admin-status-dot ${status}`}/>{prettyStatus(status)}</span><strong>{bookings.filter((b) => b.status === status).length}</strong></div>)}
                 </div>
               </section>
             </div>
@@ -1708,7 +1736,7 @@ export default function VayoApp() {
               </div>
               <div className="vayo-admin-booking-filters">
                 <div className="field"><label htmlFor="admin-booking-search">SEARCH BOOKINGS</label><input id="admin-booking-search" type="search" value={adminBookingSearch} onChange={(e) => setAdminBookingSearch(e.target.value)} placeholder="Name, phone, booking ID or location"/></div>
-                <div className="field"><label htmlFor="admin-booking-status">STATUS</label><select id="admin-booking-status" value={adminBookingStatus} onChange={(e) => setAdminBookingStatus(e.target.value)}><option value="all">All statuses</option>{["requested","quoted","confirmed","assigned","in_progress","completed","declined","cancelled"].map((status) => <option key={status} value={status}>{prettyStatus(status)}</option>)}</select></div>
+                <div className="field"><label htmlFor="admin-booking-status">STATUS</label><select id="admin-booking-status" value={adminBookingStatus} onChange={(e) => setAdminBookingStatus(e.target.value)}><option value="all">All statuses</option>{["requested","quoted","confirmed","assigned","driver_on_way","in_progress","completed","declined","cancelled"].map((status) => <option key={status} value={status}>{prettyStatus(status)}</option>)}</select></div>
                 <div className="field"><label htmlFor="admin-booking-service">SERVICE</label><select id="admin-booking-service" value={adminBookingService} onChange={(e) => setAdminBookingService(e.target.value)}><option value="all">All services</option>{services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
                 <button type="button" className="small-button" onClick={() => { setAdminBookingSearch(""); setAdminBookingStatus("all"); setAdminBookingService("all"); }}>Clear filters</button>
               </div>
