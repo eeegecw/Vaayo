@@ -114,7 +114,7 @@ export default function VayoApp() {
   const [service, setService] = useState<ServiceType>("one_way");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [pickup, setPickup] = useState("Mananthavady");
+  const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [durationHours, setDurationHours] = useState("2");
@@ -666,6 +666,10 @@ export default function VayoApp() {
       setNotice("Please enter your pickup and destination.");
       return;
     }
+    if (scheduledAt && new Date(scheduledAt).getTime() < Date.now()) {
+      setNotice("Choose a future date and time, or leave the field blank for the earliest available driver.");
+      return;
+    }
 
     setBookingBusy(true);
     try {
@@ -1023,7 +1027,7 @@ export default function VayoApp() {
                   <div className="nav-mega-content">
                     <span className="nav-mega-label">CHOOSE A SERVICE</span>
                     <div className="nav-mega-service-list">
-                      {services.filter((item) => item.id !== "hourly").map((item, index) => (
+                      {services.map((item, index) => (
                         <button className="nav-mega-item" key={item.id} onClick={() => goToHomeSection("services")}>
                           <span className="nav-mega-index">0{index + 1}</span>
                           <span className="nav-mega-item-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
@@ -1108,7 +1112,7 @@ export default function VayoApp() {
                 </button>
                 {mobileExpanded === "services" && (
                   <div className="mobile-nav-submenu">
-                    {services.filter((item) => item.id !== "hourly").map((item) => (
+                    {services.map((item) => (
                       <button key={item.id} onClick={() => goToHomeSection("services")}><strong>{item.title}</strong><small>{item.description}</small></button>
                     ))}
                   </div>
@@ -1322,7 +1326,7 @@ export default function VayoApp() {
               </div>
             </div>
             <div className="service-grid">
-              {services.filter((item) => item.id !== "hourly").map((item, index) => <button key={item.id} className="service-card" onClick={() => { setService(item.id); document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth" }); }} style={{ textAlign: "left" }}>
+              {services.map((item, index) => <button key={item.id} className="service-card" onClick={() => { setService(item.id); document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth" }); }} style={{ textAlign: "left" }}>
                 <span className="service-number">0{index + 1} / 03</span>
                 <h3>{item.title}</h3>
                 <p>{item.id === "one_way" ? "A driver for one trip from your pickup point to your destination." : item.id === "hourly" ? "Keep a driver with you for the number of hours you need." : "Book a driver for the day, for errands, visits or a longer outing."}</p>
@@ -1340,25 +1344,38 @@ export default function VayoApp() {
                 <div className="aside-note"><ShieldCheck size={17}/> Driver applications are reviewed before approval.</div>
               </aside>
               <form className="booking-form" onSubmit={submitBooking}>
-                <h3 className="form-title">Where do you need a driver?</h3><p className="form-sub">This request is for a driver to take your own car.</p>
-                <div className="service-options">
-                  {services.filter((item) => item.id !== "hourly").map((item, index) => <button type="button" key={item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
-                    {index === 0 ? <Navigation size={16}/> : <CalendarClock size={16}/>}<strong>{item.title}</strong>
+                <h3 className="form-title">Book a professional driver</h3><p className="form-sub">Tell us where and when you need a driver. We&apos;ll review your request and share the fare before confirming.</p>
+                <div className="service-options vayo-service-options" role="group" aria-label="Choose a driver service">
+                  {services.map((item) => <button type="button" key={item.id} aria-pressed={service === item.id} className={`service-option ${service === item.id ? "selected" : ""}`} onClick={() => setService(item.id)}>
+                    {item.id === "one_way" ? <Navigation size={17}/> : item.id === "hourly" ? <Clock3 size={17}/> : <CalendarClock size={17}/>}
+                    <span><strong>{item.title}</strong><small>{item.id === "one_way" ? "One destination to another" : item.id === "hourly" ? "Keep a driver by the hour" : "A driver for the whole day"}</small></span>
                   </button>)}
                 </div>
+                <div className="vayo-booking-section-heading"><span>01 / CONTACT</span><h4>Who should we contact?</h4></div>
                 <div className="field-grid">
-                  <div className="field"><label htmlFor="customer-name">NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
-                  <div className="field"><label htmlFor="customer-phone">PHONE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="9961441424" pattern="[+]?[0-9\s()-]{10,20}" maxLength={20} required/></div>
+                  <div className="field"><label htmlFor="customer-name">FULL NAME</label><input id="customer-name" type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Enter your full name" minLength={2} maxLength={80} required/></div>
+                  <div className="field"><label htmlFor="customer-phone">MOBILE NUMBER</label><input id="customer-phone" type="tel" autoComplete="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="10-digit mobile number" pattern="[+]?[0-9\\s()-]{10,20}" maxLength={20} required/></div>
                 </div>
+                <div className="vayo-booking-section-heading"><span>02 / JOURNEY</span><h4>Where should the driver meet you?</h4></div>
                 <div className="field-grid">
-                                  {user && savedLocations.length > 0 && <div className="vayo-saved-quick"><div className="vayo-saved-quick-head"><Bookmark size={13}/> SAVED LOCATIONS <span>Tap to fill a trip field</span></div><div className="vayo-saved-chips">{savedLocations.map((location) => <div className="vayo-saved-chip" key={location.id}><strong>{location.label}</strong><span>{location.address}</span><button type="button" onClick={() => setPickup(location.address)}>Pickup</button><button type="button" onClick={() => setDestination(location.address)}>Drop</button></div>)}</div></div>}
-<div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="e.g. Mananthavady" required/></div>
-                  <div className="field"><label htmlFor="destination">DESTINATION {service !== "one_way" && "(OPTIONAL)"}</label><input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Where are you headed?" required={service === "one_way"}/></div>
+                  {user && savedLocations.length > 0 && <div className="vayo-saved-quick"><div className="vayo-saved-quick-head"><Bookmark size={13}/> SAVED LOCATIONS <span>Tap to fill a trip field</span></div><div className="vayo-saved-chips">{savedLocations.map((location) => <div className="vayo-saved-chip" key={location.id}><strong>{location.label}</strong><span>{location.address}</span><button type="button" onClick={() => setPickup(location.address)}>Pickup</button><button type="button" onClick={() => setDestination(location.address)}>Drop</button></div>)}</div></div>}
+                  <div className="field"><label htmlFor="pickup">PICKUP LOCATION</label><input id="pickup" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Enter pickup address or landmark" autoComplete="street-address" required/></div>
+                  <div className="field"><label htmlFor="destination">DESTINATION {service !== "one_way" && "(OPTIONAL)"}</label><input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Enter destination" required={service === "one_way"}/></div>
                 </div>
-                {service === "full_day" && <div className="field"><label htmlFor="duration-days">HOW MANY DAYS?</label><select id="duration-days" value={durationDays} onChange={(e) => setDurationDays(e.target.value)}>{Array.from({ length: 30 }, (_, i) => i + 1).map((days) => <option key={days} value={String(days)}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>}{service === "hourly" && <div className="field"><label htmlFor="duration">HOW MANY HOURS?</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
-                <div className="field"><label htmlFor="datetime">WHEN DO YOU NEED A DRIVER?</label><input id="datetime" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/></div>
+                <div className="vayo-booking-section-heading"><span>03 / SCHEDULE</span><h4>When do you need the driver?</h4></div>
+                <div className="vayo-schedule-grid">
+                  {service === "hourly" && <div className="field"><label htmlFor="duration">DRIVER DURATION</label><select id="duration" value={durationHours} onChange={(e) => setDurationHours(e.target.value)}>{Array.from({ length: 12 }, (_, i) => i + 1).map((hours) => <option key={hours} value={String(hours)}>{hours} {hours === 1 ? "hour" : "hours"}</option>)}</select></div>}
+                  {service === "full_day" && <div className="field"><label htmlFor="duration-days">DRIVER DURATION</label><select id="duration-days" value={durationDays} onChange={(e) => setDurationDays(e.target.value)}>{Array.from({ length: 30 }, (_, i) => i + 1).map((days) => <option key={days} value={String(days)}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>}
+                  <div className="field"><label htmlFor="datetime">DATE &amp; TIME</label><input id="datetime" type="datetime-local" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/><small className="vayo-field-hint">Leave blank if you need the earliest available driver.</small></div>
+                </div>
+                <div className="vayo-booking-section-heading"><span>04 / REVIEW</span><h4>Your booking summary</h4></div>
+                <div className="vayo-booking-summary" aria-live="polite">
+                  <div className="vayo-booking-summary-top"><span>YOUR REQUEST</span><span className="vayo-booking-summary-badge">VAYO DRIVER</span></div>
+                  <div className="vayo-booking-summary-route"><div><small>PICKUP</small><strong>{pickup.trim() || "Pickup location"}</strong></div><ArrowRight size={16}/><div><small>DESTINATION</small><strong>{destination.trim() || (service === "one_way" ? "Add destination" : "Flexible route")}</strong></div></div>
+                  <div className="vayo-booking-summary-meta"><div><small>SERVICE</small><strong>{services.find((item) => item.id === service)?.title}</strong></div><div><small>WHEN</small><strong>{scheduledAt ? formatDateTime(new Date(scheduledAt).toISOString(), "Scheduled") : "As soon as possible"}</strong></div>{service === "hourly" && <div><small>DURATION</small><strong>{durationHours} hours</strong></div>}{service === "full_day" && <div><small>DURATION</small><strong>{durationDays} {Number(durationDays) === 1 ? "day" : "days"}</strong></div>}</div>
+                </div>
                 <div className="vayo-estimator">
-                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>{service === "one_way" ? "₹10/km with a 20 km minimum. Fuel excluded." : "₹2,000 per day. Fuel excluded."}</p></div><Wallet size={20}/></div>
+                  <div className="vayo-estimator-head"><div><span className="eyebrow">PLAN YOUR TRIP</span><h4>Fare estimate</h4><p>{service === "one_way" ? "Distance-based · Fuel excluded." : service === "hourly" ? "Hourly driver service · Fuel excluded." : "Daily driver service · Fuel excluded."}</p></div><Wallet size={20}/></div>
                   {service === "one_way" && <div className="field"><label htmlFor="estimate-distance">ESTIMATED DISTANCE (KM)</label><input id="estimate-distance" type="number" min="0.1" max="1000" step="0.1" value={estimateDistance} onChange={(e) => setEstimateDistance(e.target.value)} /></div>}
                   {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × {rupees(pricingSettings?.per_km_rate ?? 10)}/km. Minimum charge: {rupees(Math.max(20 * (pricingSettings?.per_km_rate ?? 10), pricingSettings?.minimum_fare ?? 0))}. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
                   {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × {rupees(pricingSettings?.full_day_rate ?? 2000)}/day. Fuel costs excluded.</p>}
