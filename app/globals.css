@@ -6309,3 +6309,51 @@ td { color: #38303d; }
   line-height: .94 !important;
   text-transform: uppercase;
 }
+
+/* Compact, centered VAYO review cards with warm gold ratings */
+.vayo-reviews-showcase {
+  width: min(100%, 700px);
+}
+.vayo-reviews-stage {
+  min-height: 235px;
+  padding-bottom: 18px;
+}
+.vayo-review-slide,
+.vayo-review-card {
+  min-height: 195px;
+}
+.vayo-review-card {
+  padding: 20px 24px 17px;
+  border-radius: 15px;
+}
+.vayo-review-stars {
+  font-size: 25px;
+  gap: 5px;
+  color: #eadfc2;
+}
+.vayo-review-stars .is-filled {
+  color: #d6a62e;
+}
+.vayo-review-card > p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 8px 16px;
+  text-align: center;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.4;
+}
+.vayo-review-meta {
+  padding-top: 10px;
+}
+.vayo-review-slide.is-next {
+  transform: translateY(22px) scale(.965);
+}
+@media (max-width: 640px) {
+  .vayo-reviews-stage { min-height: 220px; }
+  .vayo-review-slide, .vayo-review-card { min-height: 180px; }
+  .vayo-review-card { padding: 17px 17px 14px; }
+  .vayo-review-stars { font-size: 23px; }
+  .vayo-review-card > p { margin: 10px 4px 13px; font-size: 16px; }
+}
