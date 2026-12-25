@@ -1398,7 +1398,7 @@ export default function VayoApp() {
             </div>
             {customerReviews.length ? <div className="vayo-reviews-showcase">
               <div className="vayo-reviews-stage" aria-live="polite">
-                {customerReviews.map((review, index) => <article className={`vayo-review-card vayo-review-slide ${index === activeReviewIndex ? "is-active" : ""}`} key={review.id} aria-hidden={index !== activeReviewIndex}>
+                {customerReviews.map((review, index) => <article className={`vayo-review-card vayo-review-slide ${index === activeReviewIndex ? "is-active" : index === (activeReviewIndex + 1) % customerReviews.length ? "is-next" : ""}`} key={review.id} aria-hidden={index !== activeReviewIndex}>
                   <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
                   <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>VAYO customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
                 </article>)}
