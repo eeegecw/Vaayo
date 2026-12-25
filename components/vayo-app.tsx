@@ -1308,7 +1308,7 @@ export default function VayoApp() {
                 </button>
               </div>
 
-              <div className="poster-car-scene" aria-label="Illustration of a light-blue classic convertible car">
+              <Link href="/highway-run" className="poster-car-scene poster-car-game-link" aria-label="Play VAYO Highway Run game" title="Click to play VAYO Highway Run">
                 <svg className="poster-car-svg" viewBox="0 0 700 330" role="img" aria-labelledby="poster-car-title poster-car-desc">
                   <title id="poster-car-title">VAYO classic convertible</title>
                   <desc id="poster-car-desc">A light-blue open-top car, drawn in a flat retro poster style.</desc>
@@ -1349,7 +1349,8 @@ export default function VayoApp() {
                     <path className="poster-car-top-highlight" d="M287 92q18-17 44-17h107q26 0 45 24"/>
                   </g>
                 </svg>
-              </div>
+                <span className="poster-car-play-hint">CLICK TO PLAY <span aria-hidden="true">↗</span></span>
+              </Link>
 
               <div className="poster-cta-column poster-cta-right">
                 <span className="poster-cta-eyebrow">WANT TO DRIVE?</span>
