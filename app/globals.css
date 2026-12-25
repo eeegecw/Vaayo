@@ -5189,6 +5189,56 @@ td { color: #38303d; }
   font-size: 9px;
 }
 .vayo-review-meta strong { color: #4c3b55; font-size: 10px; }
+
+/* Review carousel readability and balanced card sizing */
+.vayo-reviews-stage {
+  min-height: 300px;
+  padding-bottom: 24px;
+}
+.vayo-review-slide {
+  min-height: 250px;
+}
+.vayo-review-slide.is-next {
+  opacity: .9;
+  transform: translateY(30px) scale(.965);
+  filter: none;
+  background: #f0eaf3;
+}
+.vayo-review-slide.is-active {
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(67, 44, 77, .10);
+}
+.vayo-review-card {
+  min-height: 250px;
+  padding: 26px 30px 22px;
+}
+.vayo-review-stars {
+  font-size: 21px;
+  gap: 4px;
+  color: #c9b9d1;
+}
+.vayo-review-stars .is-filled { color: #80618f; }
+.vayo-review-card > p {
+  margin: 24px 0;
+  color: #34283b;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.5;
+}
+.vayo-review-verified {
+  font-size: 9px;
+}
+.vayo-review-meta {
+  font-size: 11px;
+}
+.vayo-review-meta strong { font-size: 12px; }
+@media (max-width: 640px) {
+  .vayo-reviews-stage { min-height: 270px; }
+  .vayo-review-slide, .vayo-review-card { min-height: 225px; }
+  .vayo-review-card { padding: 21px 19px 18px; }
+  .vayo-review-stars { font-size: 19px; }
+  .vayo-review-card > p { margin: 19px 0; font-size: 18px; }
+}
+
 .vayo-reviews-empty {
   display: flex;
   align-items: center;
