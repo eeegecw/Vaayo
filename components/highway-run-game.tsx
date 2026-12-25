@@ -113,7 +113,7 @@ export default function HighwayRunGame() {
     <div className="highway-game-shell">
       <div className="highway-game-hud"><span>DISTANCE <b>{score} m</b></span><span>BEST <b>{best} m</b></span><span>CONTROLS <b>← → / A D</b></span></div>
       <div className="highway-canvas-wrap"><canvas ref={canvasRef} width={W} height={H} aria-label="Highway driving game. Use left and right arrow keys to avoid traffic."/>
-        {!running && !over && <div className="highway-game-overlay"><span>READY WHEN YOU ARE</span><h2>Take the wheel.</h2><p>Steer around cars, vans and trucks. Don't get caught in traffic.</p><button onClick={start}>START DRIVING</button></div>}
+        {!running && !over && <div className="highway-game-overlay"><span>READY WHEN YOU ARE</span><h2>Take the wheel.</h2><p>Steer around cars, vans and trucks. Don&apos;t get caught in traffic.</p><button onClick={start}>START DRIVING</button></div>}
         {over && <div className="highway-game-overlay"><span>TRIP OVER</span><h2>That was a close one.</h2><p>You travelled <b>{score} metres</b>. {score >= best ? "New personal best!" : "Think you can beat that?"}</p><button onClick={start}>DRIVE AGAIN</button></div>}
       </div>
       <div className="highway-touch-controls"><button onPointerDown={() => hold("left",true)} onPointerUp={() => hold("left",false)} onPointerLeave={() => hold("left",false)} onPointerCancel={() => hold("left",false)}>←</button><span>STEER</span><button onPointerDown={() => hold("right",true)} onPointerUp={() => hold("right",false)} onPointerLeave={() => hold("right",false)} onPointerCancel={() => hold("right",false)}>→</button></div>
