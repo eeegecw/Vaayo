@@ -72,18 +72,30 @@ export default function HighwayRunGame() {
       }
       if (g.running) {
         g.frame++; g.distance += g.speed; g.speed = Math.min(8.5, 4 + g.distance / 4200);
-        g.playerX += (keys.current.left ? -6.5 : 0) + (keys.current.right ? 6.5 : 0);
+        g.playerX += (keys.current.left ? -5.5 : 0) + (keys.current.right ? 5.5 : 0);
         g.playerX = Math.max(300, Math.min(600, g.playerX));
         g.spawn++;
-        if (g.spawn > Math.max(30, 78 - g.speed * 5)) {
+        if (g.spawn > 96) {
           g.spawn = 0;
-          const lane = Math.floor(Math.random()*3);
-          g.traffic.push({ x: laneX[lane], y: -100, lane, kind: Math.random() > .72 ? "truck" : Math.random() > .5 ? "van" : "car", color: ["#c77d56","#8b9cae","#d5c66b","#9a80a8","#e5e0d7"][Math.floor(Math.random()*5)], speed: 2 + Math.random()*2 });
+          // Only spawn into a lane with a generous entry gap. This prevents
+          // traffic from stacking on top of itself and keeps routes readable.
+          const openLanes = [0, 1, 2].filter(lane =>
+            !g.traffic.some(t => t.lane === lane && t.y < 105)
+          );
+          if (openLanes.length) {
+            const lane = openLanes[Math.floor(Math.random() * openLanes.length)];
+            const kind = Math.random() > .82 ? "truck" : Math.random() > .52 ? "van" : "car";
+            g.traffic.push({
+              x: laneX[lane], y: -125, lane, kind,
+              color: ["#c77d56","#8b9cae","#d5c66b","#9a80a8","#e5e0d7"][Math.floor(Math.random()*5)],
+              speed: 1.5 + Math.random() * 1.5
+            });
+          }
         }
         g.traffic.forEach(t => t.y += g.speed - t.speed);
         g.traffic = g.traffic.filter(t => t.y < H + 100);
         for (const t of g.traffic) {
-          const hit = Math.abs(t.x - g.playerX) < (t.kind === "truck" ? 49 : 42) && Math.abs(t.y - 490) < (t.kind === "truck" ? 78 : 67);
+          const hit = Math.abs(t.x - g.playerX) < (t.kind === "truck" ? 43 : 36) && Math.abs(t.y - 490) < (t.kind === "truck" ? 68 : 58);
           if (hit) {
             g.running = false; g.over = true; setRunning(false); setOver(true);
             const finalScore = Math.floor(g.distance / 10);
