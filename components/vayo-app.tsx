@@ -1349,7 +1349,7 @@ export default function VayoApp() {
                     <path className="poster-car-top-highlight" d="M287 92q18-17 44-17h107q26 0 45 24"/>
                   </g>
                 </svg>
-                <span className="poster-car-play-hint">CLICK TO PLAY <span aria-hidden="true">↗</span></span>
+                
               </Link>
 
               <div className="poster-cta-column poster-cta-right">
