@@ -1291,7 +1291,7 @@ export default function VayoApp() {
               </div>
               <div className="poster-meta poster-meta-right poster-meta-large">
                 <span>YOUR TRIP, YOUR WAY</span>
-                <strong>ONE-WAY · HOURLY · FULL-DAY</strong>
+                <strong>PER KM · HOURLY · FULL DAY</strong>
               </div>
             </div>
 
