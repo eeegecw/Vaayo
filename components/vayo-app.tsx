@@ -95,17 +95,6 @@ const formatTime = (value: string | null, fallback: string) => {
 function AnimatedMetric({ value }: { value: number }) {
   const [display, setDisplay] = useState(0);
   useEffect(() => {
-    if (customerReviews.length < 2) {
-      setActiveReviewIndex(0);
-      return;
-    }
-    const interval = window.setInterval(() => {
-      setActiveReviewIndex((current) => (current + 1) % customerReviews.length);
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, [customerReviews.length]);
-
-  useEffect(() => {
     let frame = 0;
     let start = 0;
     const duration = 1150;
@@ -203,6 +192,17 @@ export default function VayoApp() {
   const [driverPhotoFile, setDriverPhotoFile] = useState<File | null>(null);
   const [driverPhotoPreview, setDriverPhotoPreview] = useState("");
   const [driverExperience, setDriverExperience] = useState("0");
+
+  useEffect(() => {
+    if (customerReviews.length < 2) {
+      setActiveReviewIndex(0);
+      return;
+    }
+    const interval = window.setInterval(() => {
+      setActiveReviewIndex((current) => (current + 1) % customerReviews.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [customerReviews.length]);
   const [driverBio, setDriverBio] = useState("");
   const [driverProfileBusy, setDriverProfileBusy] = useState(false);
   const [driverTripFilter, setDriverTripFilter] = useState("active");
