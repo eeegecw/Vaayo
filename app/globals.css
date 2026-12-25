@@ -5080,25 +5080,42 @@ td { color: #38303d; }
 }
 .vayo-reviews-stage {
   position: relative;
-  min-height: 230px;
-  display: grid;
-  align-items: stretch;
+  min-height: 270px;
+  isolation: isolate;
 }
 .vayo-review-slide {
-  grid-area: 1 / 1;
+  position: absolute;
+  inset: 0;
   width: 100%;
   min-height: 230px;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(12px);
-  transition: opacity .45s ease, transform .45s ease, visibility .45s;
+  transform: translateY(28px) scale(.94);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.75,.25,1), visibility .55s;
   pointer-events: none;
 }
+.vayo-review-slide.is-next {
+  z-index: 1;
+  opacity: .62;
+  visibility: visible;
+  transform: translateY(17px) scale(.965);
+  filter: saturate(.8);
+}
 .vayo-review-slide.is-active {
+  z-index: 2;
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   pointer-events: auto;
+}
+.vayo-reviews-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: 22px;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(250,247,251,.18));
 }
 .vayo-reviews-controls {
   display: flex;
@@ -5200,7 +5217,8 @@ td { color: #38303d; }
   .vayo-reviews-section { padding: 40px 18px; }
   .vayo-review-card { min-height: 180px; padding: 19px; }
   .vayo-reviews-stage { min-height: 210px; }
-  .vayo-review-slide { min-height: 210px; }
+  .vayo-review-slide { min-height: 190px; }
+  .vayo-reviews-stage { min-height: 235px; }
   .vayo-reviews-controls { gap: 10px; }
   .vayo-reviews-dots { gap: 6px; }
   .vayo-reviews-arrows { gap: 5px; }
