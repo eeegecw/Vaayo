@@ -6374,26 +6374,7 @@ td { color: #38303d; }
   transform: translateY(-5px) scale(1.025);
   filter: drop-shadow(0 12px 10px rgba(75,48,88,.18));
 }
-.poster-car-play-hint {
-  position: absolute;
-  left: 50%;
-  bottom: -3px;
-  transform: translateX(-50%) translateY(5px);
-  padding: 7px 12px;
-  border-radius: 30px;
-  background: #211725;
-  color: #e4ff9a;
-  font: 800 9px/1 Arial, sans-serif;
-  letter-spacing: .14em;
-  white-space: nowrap;
-  opacity: .88;
-  transition: opacity .2s ease, transform .2s ease;
-}
-.poster-car-game-link:hover .poster-car-play-hint,
-.poster-car-game-link:focus-visible .poster-car-play-hint {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+
 .highway-game-page {
   min-height: 100vh;
   padding: 24px clamp(16px, 4vw, 56px) 30px;
