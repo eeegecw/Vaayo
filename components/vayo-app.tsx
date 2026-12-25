@@ -95,6 +95,17 @@ const formatTime = (value: string | null, fallback: string) => {
 function AnimatedMetric({ value }: { value: number }) {
   const [display, setDisplay] = useState(0);
   useEffect(() => {
+    if (customerReviews.length < 2) {
+      setActiveReviewIndex(0);
+      return;
+    }
+    const interval = window.setInterval(() => {
+      setActiveReviewIndex((current) => (current + 1) % customerReviews.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [customerReviews.length]);
+
+  useEffect(() => {
     let frame = 0;
     let start = 0;
     const duration = 1150;
@@ -165,6 +176,7 @@ export default function VayoApp() {
   const [adminBookingService, setAdminBookingService] = useState("all");
   const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
   const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
+  const [activeReviewIndex, setActiveReviewIndex] = useState(0);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [reviewBookingId, setReviewBookingId] = useState("");
@@ -1384,10 +1396,24 @@ export default function VayoApp() {
               <h2>Good journeys are worth sharing.</h2>
               <p>Every journey has a story. Here’s what our customers say.</p>
             </div>
-            {customerReviews.length ? <div className="vayo-reviews-grid">{customerReviews.map((review) => <article className="vayo-review-card" key={review.id}>
-              <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
-              <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>VAYO customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
-            </article>)}</div> : <div className="vayo-reviews-empty"><ShieldCheck size={19}/><span>Verified reviews will appear here after customers share feedback on completed trips.</span></div>}
+            {customerReviews.length ? <div className="vayo-reviews-showcase">
+              <div className="vayo-reviews-stage" aria-live="polite">
+                {customerReviews.map((review, index) => <article className={`vayo-review-card vayo-review-slide ${index === activeReviewIndex ? "is-active" : ""}`} key={review.id} aria-hidden={index !== activeReviewIndex}>
+                  <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
+                  <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>VAYO customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
+                </article>)}
+              </div>
+              <div className="vayo-reviews-controls">
+                <span className="vayo-reviews-count">{String(activeReviewIndex + 1).padStart(2, "0")} <i>/</i> {String(customerReviews.length).padStart(2, "0")}</span>
+                <div className="vayo-reviews-dots" aria-label="Choose a customer review">
+                  {customerReviews.map((review, index) => <button key={review.id} type="button" className={index === activeReviewIndex ? "is-active" : ""} aria-label={`Show review ${index + 1}`} aria-pressed={index === activeReviewIndex} onClick={() => setActiveReviewIndex(index)} />)}
+                </div>
+                <div className="vayo-reviews-arrows">
+                  <button type="button" aria-label="Previous review" onClick={() => setActiveReviewIndex((activeReviewIndex - 1 + customerReviews.length) % customerReviews.length)}>←</button>
+                  <button type="button" aria-label="Next review" onClick={() => setActiveReviewIndex((activeReviewIndex + 1) % customerReviews.length)}>→</button>
+                </div>
+              </div>
+            </div> : <div className="vayo-reviews-empty"><ShieldCheck size={19}/><span>Verified reviews will appear here after customers share feedback on completed trips.</span></div>}
           </section>
 
           <section className="pricing-section" id="charges">
