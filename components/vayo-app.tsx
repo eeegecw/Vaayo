@@ -1382,7 +1382,7 @@ export default function VayoApp() {
             <div className="vayo-reviews-heading">
               <span className="eyebrow">REAL TRIPS. REAL WORDS.</span>
               <h2>Good journeys are worth sharing.</h2>
-              <p>Feedback from customers who completed a VAYO booking.</p>
+              <p>Every journey has a story. Here’s what our customers say.</p>
             </div>
             {customerReviews.length ? <div className="vayo-reviews-grid">{customerReviews.map((review) => <article className="vayo-review-card" key={review.id}>
               <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
