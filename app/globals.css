@@ -6898,3 +6898,129 @@ table td, table th { border-color: var(--povaa-line) !important; }
     width: 100% !important;
   }
 }
+
+/* Final reference layout: exact POVAA poster proportions and a stationary car. */
+@media (min-width: 681px) {
+  .hero.vayo-poster-hero {
+    width: calc(100% - 60px) !important;
+    max-width: 1722px !important;
+    min-height: 746px !important;
+    height: 746px !important;
+    margin: 0 auto 42px !important;
+    padding: 43px 48px 20px !important;
+    border: 1.5px solid #8f9b89 !important;
+    border-radius: 27px !important;
+    background: #fbf8ee !important;
+  }
+  .hero.vayo-poster-hero::after { display: none !important; }
+  .hero.vayo-poster-hero > .poster-title-wrap {
+    position: absolute !important;
+    top: 42px !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    height: 145px !important;
+    align-items: center !important;
+  }
+  .hero.vayo-poster-hero > .poster-title-wrap > h1.poster-title {
+    font-size: clamp(112px, 9.8vw, 176px) !important;
+    letter-spacing: -.078em !important;
+    color: #073b2b !important;
+  }
+  .hero.vayo-poster-hero .poster-ride-word {
+    font-size: clamp(25px, 2.4vw, 43px) !important;
+  }
+  .hero.vayo-poster-hero > .poster-headline-row {
+    margin: 116px auto 28px !important;
+    padding-bottom: 0 !important;
+  }
+  .hero.vayo-poster-hero .poster-meta-large strong {
+    font-size: clamp(30px, 2.5vw, 43px) !important;
+  }
+  .hero.vayo-poster-hero .poster-meta-large span {
+    font-size: 15px !important;
+    letter-spacing: .13em !important;
+  }
+  .hero.vayo-poster-hero .poster-meta-right.poster-meta-large strong {
+    font-size: clamp(16px, 1.45vw, 23px) !important;
+  }
+  .hero.vayo-poster-hero > .poster-rule {
+    background: #718476 !important;
+    margin-bottom: 23px !important;
+  }
+  .hero.vayo-poster-hero > .poster-tagline {
+    font-size: clamp(24px, 2vw, 34px) !important;
+    letter-spacing: .06em !important;
+    margin-bottom: 7px !important;
+  }
+  .hero.vayo-poster-hero > .poster-subline {
+    font-size: clamp(13px, 1.15vw, 19px) !important;
+    letter-spacing: .19em !important;
+    margin-bottom: 24px !important;
+  }
+  .hero.vayo-poster-hero > .poster-main-row {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin: 0 auto 18px !important;
+    grid-template-columns: minmax(290px, 1fr) minmax(560px, 2.55fr) minmax(290px, 1fr) !important;
+    grid-template-areas: "left car right" !important;
+    column-gap: 28px !important;
+    align-items: center !important;
+  }
+  .hero.vayo-poster-hero > .poster-main-row > .poster-car-scene {
+    grid-area: car !important;
+    width: 100% !important;
+    align-self: center !important;
+  }
+  .hero.vayo-poster-hero .poster-car-svg {
+    width: min(100%, 850px) !important;
+    max-height: 285px !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .hero.vayo-poster-hero .poster-road-line { animation: none !important; }
+  .hero.vayo-poster-hero .poster-car-wheel,
+  .hero.vayo-poster-hero .poster-wheel-spin {
+    animation: none !important;
+    transform: none !important;
+  }
+  .hero.vayo-poster-hero .poster-cta-column strong {
+    font-size: clamp(30px, 2.35vw, 42px) !important;
+    line-height: 1.05 !important;
+  }
+  .hero.vayo-poster-hero .poster-cta-eyebrow { font-size: 15px !important; }
+  .hero.vayo-poster-hero .poster-pill-button {
+    min-height: 64px !important;
+    padding: 0 34px !important;
+    font-size: 16px !important;
+  }
+  .hero.vayo-poster-hero > .poster-bottom-rule { background: #718476 !important; }
+  .hero.vayo-poster-hero > .poster-bottom-meta {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    padding-bottom: 0 !important;
+    font-size: 13px !important;
+    letter-spacing: .13em !important;
+  }
+  .hero.vayo-poster-hero::after { display:none !important; }
+  .hero.vayo-poster-hero .poster-car-body {
+    fill: #fbf8ee !important;
+    stroke: #0b3529 !important;
+    stroke-width: 4 !important;
+  }
+  .hero.vayo-poster-hero .poster-car-lower-green {
+    fill: #073b2b !important;
+    stroke: #073b2b !important;
+    stroke-width: 2 !important;
+  }
+  .hero.vayo-poster-hero .poster-car-side-light { fill: #f7f1e3 !important; }
+  .hero.vayo-poster-hero .poster-car-window-frame { fill: #073b2b !important; }
+  .hero.vayo-poster-hero .poster-car-window { fill: #142f28 !important; stroke: #073b2b !important; }
+  .hero.vayo-poster-hero .poster-car-windshield-line { stroke: #f8f4e9 !important; }
+  .hero.vayo-poster-hero .poster-car-door-line,
+  .hero.vayo-poster-hero .poster-car-door-handle { stroke: #d9dfd3 !important; }
+  .hero.vayo-poster-hero .poster-car-wheel .poster-wheel-outer { stroke: #b79b53 !important; }
+  .hero.vayo-poster-hero .poster-car-wheel .poster-wheel-inner { stroke: #172d26 !important; }
+  .hero.vayo-poster-hero .poster-car-wheel .poster-wheel-hub { fill: #b79b53 !important; stroke: #b79b53 !important; }
+  .hero.vayo-poster-hero .poster-car-wheel .poster-wheel-spokes { stroke: #172d26 !important; }
+}
