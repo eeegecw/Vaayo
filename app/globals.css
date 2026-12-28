@@ -7499,3 +7499,30 @@ table td, table th { border-color: var(--povaa-line) !important; }
     text-align: right !important;
   }
 }
+
+
+/* POVAA ivory theme for the homepage numbers and customer reviews sections. */
+.vayo-stats-section,
+.vayo-reviews-section {
+  background: #fbf8ee !important;
+  background-image: none !important;
+  color: #0b3529 !important;
+  border-color: #dedfd2 !important;
+}
+.vayo-stats-section::before { display: none !important; }
+.vayo-stats-heading .eyebrow,
+.vayo-reviews-heading .eyebrow { color: #0b4935 !important; }
+.vayo-stats-heading h2,
+.vayo-reviews-heading h2 { color: #0b3529 !important; }
+.vayo-stats-heading p,
+.vayo-reviews-heading p { color: #68766b !important; }
+.vayo-stats-grid {
+  background: #fffdf7 !important;
+  border-color: #dedfd2 !important;
+  box-shadow: 0 12px 32px rgba(7,59,43,.055) !important;
+  backdrop-filter: none !important;
+}
+.vayo-stat-item { border-color: #e7e9df !important; }
+.vayo-stat-item strong,
+.vayo-stat-item span { color: #0b3529 !important; }
+.vayo-stats-footnote { color: #0b4935 !important; }
