@@ -7361,3 +7361,37 @@ table td, table th { border-color: var(--povaa-line) !important; }
   outline: 2px solid #0b694b;
   outline-offset: 3px;
 }
+
+
+/* POVAA footer correction: ivory canvas with readable forest-green content.
+   This targets only the footer; the homepage hero and its layout remain unchanged. */
+.site-footer.footer-showcase {
+  background: #fbf8ee !important;
+  background-image: none !important;
+  color: #0b3529 !important;
+  border: 1px solid #d9dfd4 !important;
+}
+.site-footer.footer-showcase .footer-column h3,
+.site-footer.footer-showcase .footer-stage-caption,
+.site-footer.footer-showcase .footer-showcase-meta,
+.site-footer.footer-showcase .footer-showcase-meta .footer-legal-links a {
+  color: #0b3529 !important;
+}
+.site-footer.footer-showcase .footer-column button,
+.site-footer.footer-showcase .footer-column p {
+  color: #40594a !important;
+}
+.site-footer.footer-showcase .footer-column p,
+.site-footer.footer-showcase .footer-column .footer-column-note {
+  color: #68766b !important;
+}
+.site-footer.footer-showcase .footer-column button:hover,
+.site-footer.footer-showcase .footer-showcase-meta .footer-legal-links a:hover {
+  color: #0b694b !important;
+}
+.site-footer.footer-showcase .footer-showcase-wordmark {
+  color: rgba(7, 59, 43, .12) !important;
+}
+.site-footer.footer-showcase .footer-showcase-stage {
+  background: transparent !important;
+}
