@@ -6873,3 +6873,28 @@ table td, table th { border-color: var(--povaa-line) !important; }
   .hero.vayo-poster-hero .poster-cta-column strong { font-size: 18px !important; }
   .hero.vayo-poster-hero .poster-pill-button { padding: 0 10px !important; font-size: 10px !important; }
 }
+
+
+/* Match the supplied homepage screenshot: side copy flanking the car. */
+@media (min-width: 681px) {
+  .hero.vayo-poster-hero > .poster-main-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 1.8fr) minmax(0, 1fr) !important;
+    grid-template-areas: "left car right" !important;
+    align-items: center !important;
+    justify-items: center !important;
+    column-gap: 22px !important;
+  }
+  .hero.vayo-poster-hero > .poster-main-row > .poster-car-scene {
+    grid-area: car !important;
+    width: 100% !important;
+    align-self: center !important;
+  }
+  .hero.vayo-poster-hero .poster-cta-left { grid-area: left !important; }
+  .hero.vayo-poster-hero .poster-cta-right { grid-area: right !important; }
+  .hero.vayo-poster-hero .poster-cta-column {
+    align-self: center !important;
+    justify-self: center !important;
+    width: 100% !important;
+  }
+}
