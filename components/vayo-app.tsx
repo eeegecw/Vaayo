@@ -1205,7 +1205,7 @@ export default function PovaaApp() {
           <div className="mobile-nav-overlay" role="dialog" aria-modal="true" aria-label="POVAA navigation">
             <div className="mobile-nav-top">
               <Link href="/" className="brand" aria-label="POVAA home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
-                <span className="brand-mark">V</span>
+                <span className="brand-mark">P</span>
                 <span><span className="brand-name">POVAA</span><span className="brand-tag">PERSONAL DRIVER SERVICE</span></span>
               </Link>
               <div className="mobile-nav-actions">
@@ -1347,6 +1347,11 @@ export default function PovaaApp() {
                       <circle r="8" className="poster-wheel-center"/>
                     </g>
                     <path className="poster-car-top-highlight" d="M287 92q18-17 44-17h107q26 0 45 24"/>
+                    <path className="poster-car-body" d="M95 211 72 216 71 229 96 232Z"/>
+                    <path className="poster-car-headlight" d="M91 197q18-9 34-8l-10 13-23 5Z"/>
+                    <path className="poster-car-tail-light" d="M631 174q17 3 23 14l-22-2Z"/>
+                    <path className="poster-car-bumper" d="M78 231h62M590 237h60"/>
+                    <path d="M331 80q22-11 51-10h55" fill="none" stroke="#fffdf7" strokeWidth="3" opacity=".85"/>
                   </g>
                 </svg>
                 
