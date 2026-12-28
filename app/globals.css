@@ -7490,3 +7490,12 @@ table td, table th { border-color: var(--povaa-line) !important; }
     transform: translateY(-.02em) !important;
   }
 }
+
+
+/* Footer metadata: with the page number removed, keep the remaining phrase at the far edge. */
+@media (max-width: 680px) {
+  .hero.vayo-poster-hero > .poster-bottom-meta > span:last-child {
+    align-self: flex-end !important;
+    text-align: right !important;
+  }
+}
