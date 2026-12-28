@@ -4118,8 +4118,8 @@ td { color: #38303d; }
   place-items: center;
   pointer-events: none;
   opacity: 0;
-  color: #72558a;
-  filter: drop-shadow(0 2px 3px rgba(48, 31, 57, .22));
+  color: #0b3d2e;
+  filter: drop-shadow(0 2px 3px rgba(11, 61, 46, .28));
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
   transform-origin: center;
   transition: opacity .14s ease, transform .075s cubic-bezier(.2,.7,.25,1);
@@ -4159,7 +4159,7 @@ td { color: #38303d; }
   overflow: visible;
 }
 .cursor-wheel-rim {
-  fill: rgba(247, 241, 248, .92);
+  fill: rgba(245, 243, 237, .96);
   stroke: currentColor;
   stroke-width: 2.25;
 }
@@ -4177,17 +4177,17 @@ td { color: #38303d; }
   stroke-linejoin: round;
 }
 .cursor-wheel-hub {
-  fill: #72558a;
-  stroke: #f7f1f8;
+  fill: #0b3d2e;
+  stroke: #f5f3ed;
   stroke-width: 1.15;
 }
 .cursor-wheel-bolt {
   fill: #72558a;
-  stroke: #f7f1f8;
+  stroke: #f5f3ed;
   stroke-width: .45;
 }
 .vayo-custom-cursor.is-pressed {
-  filter: drop-shadow(0 1px 2px rgba(48, 31, 57, .26));
+  filter: drop-shadow(0 1px 2px rgba(11, 61, 46, .32));
 }
 .vayo-custom-cursor.is-pressed { opacity: .92; }
 
