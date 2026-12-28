@@ -7395,3 +7395,32 @@ table td, table th { border-color: var(--povaa-line) !important; }
 .site-footer.footer-showcase .footer-showcase-stage {
   background: transparent !important;
 }
+
+
+/* POVAA homepage — mobile layout refinement; desktop remains unchanged. */
+@media (max-width: 680px) {
+  .hero.vayo-poster-hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box!important;width:calc(100% - 28px)!important;max-width:520px!important;height:auto!important;min-height:0!important;margin:12px auto 28px!important;padding:25px 20px 20px!important;overflow:hidden!important;border-radius:25px!important}
+  .hero.vayo-poster-hero>.poster-title-wrap{position:static!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 28px!important;padding:0!important}
+  .hero.vayo-poster-hero>.poster-title-wrap>h1.poster-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;width:100%!important;margin:0!important;font-size:clamp(58px,15vw,88px)!important;line-height:.88!important;letter-spacing:-.075em!important;white-space:nowrap!important;text-align:left!important}
+  .hero.vayo-poster-hero .poster-ride-word{position:static!important;display:block!important;margin:7px 0 0 3px!important;font-size:17px!important;line-height:1!important;transform:none!important}
+  .hero.vayo-poster-hero>.poster-headline-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:end!important;gap:12px!important;width:100%!important;margin:0 0 22px!important;padding:0!important}
+  .hero.vayo-poster-hero>.poster-headline-row .poster-meta-large{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;gap:3px!important;text-align:left!important}
+  .hero.vayo-poster-hero>.poster-headline-row .poster-meta-right.poster-meta-large{align-items:flex-end!important;text-align:right!important}
+  .hero.vayo-poster-hero .poster-meta-large span{font-size:10px!important;letter-spacing:.1em!important;line-height:1.3!important}
+  .hero.vayo-poster-hero .poster-meta-large strong{font-size:clamp(19px,5.2vw,27px)!important;line-height:1.08!important;overflow-wrap:anywhere!important}
+  .hero.vayo-poster-hero .poster-meta-right.poster-meta-large strong{font-size:clamp(11px,3vw,15px)!important;line-height:1.25!important}
+  .hero.vayo-poster-hero>.poster-rule{flex:0 0 1px!important;width:100%!important;margin:0 0 20px!important}
+  .hero.vayo-poster-hero>.poster-tagline{width:100%!important;margin:0 0 7px!important;font-size:clamp(14px,3.8vw,19px)!important;line-height:1.25!important;letter-spacing:.015em!important;text-align:center!important}
+  .hero.vayo-poster-hero>.poster-subline{width:100%!important;margin:0 0 20px!important;font-size:clamp(8px,2.3vw,11px)!important;line-height:1.5!important;letter-spacing:.08em!important;text-align:center!important}
+  .hero.vayo-poster-hero>.poster-main-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"car car" "left right"!important;align-items:start!important;justify-items:stretch!important;gap:22px 12px!important;width:100%!important;min-height:0!important;margin:0 0 23px!important;padding:0!important}
+  .hero.vayo-poster-hero>.poster-main-row>.poster-car-scene{grid-area:car!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;padding:0!important}
+  .hero.vayo-poster-hero .poster-car-image{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain!important}
+  .hero.vayo-poster-hero .poster-cta-left{grid-area:left!important}.hero.vayo-poster-hero .poster-cta-right{grid-area:right!important}
+  .hero.vayo-poster-hero .poster-cta-column{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;padding:0!important;text-align:center!important}
+  .hero.vayo-poster-hero .poster-cta-eyebrow{font-size:clamp(8px,2.4vw,11px)!important;line-height:1.3!important;letter-spacing:.09em!important}
+  .hero.vayo-poster-hero .poster-cta-column strong{display:block!important;width:100%!important;max-width:none!important;font-size:clamp(17px,4.7vw,25px)!important;line-height:1.08!important;overflow-wrap:normal!important}
+  .hero.vayo-poster-hero .poster-pill-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:48px!important;padding:0 8px!important;border-radius:999px!important;font-size:clamp(9px,2.7vw,12px)!important;white-space:nowrap!important}
+  .hero.vayo-poster-hero>.poster-bottom-rule{flex:0 0 1px!important;width:100%!important;margin:0 0 14px!important}
+  .hero.vayo-poster-hero>.poster-bottom-meta{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;padding:0!important;font-size:9px!important;line-height:1.4!important;letter-spacing:.09em!important;overflow-wrap:anywhere!important}
+}
+@media (max-width:360px){.hero.vayo-poster-hero{padding-right:14px!important;padding-left:14px!important}.hero.vayo-poster-hero>.poster-title-wrap>h1.poster-title{font-size:55px!important}.hero.vayo-poster-hero .poster-cta-column strong{font-size:16px!important}.hero.vayo-poster-hero .poster-pill-button{font-size:9px!important}}
