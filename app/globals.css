@@ -6417,3 +6417,59 @@ td { color: #38303d; }
 @media (prefers-reduced-motion: reduce) {
   .poster-car-game-link .poster-car-svg, .poster-car-play-hint { transition: none; }
 }
+
+/* POVAA visual identity — warm ivory, deep forest green, understated gold */
+:root {
+  --ink: #092f23;
+  --ink-soft: #173f31;
+  --paper: #fbf7f0;
+  --white: #fffdf8;
+  --muted: #777b72;
+  --line: #ddd8ce;
+  --gold: #b89a55;
+  --gold-light: #e8d8a7;
+  --green: #0b4935;
+  --danger: #a94b43;
+  --shadow: 0 24px 70px rgba(9, 47, 35, .08);
+}
+body { background: var(--paper); color: var(--ink); }
+::selection { background: #dce8dc; color: var(--ink); }
+.topbar { background: rgba(251,247,240,.96); border-bottom-color: rgba(9,47,35,.12); }
+.brand-mark { background: #073b2b; color: #fffaf0; border-radius: 5px; font-family: Georgia,serif; font-weight: 500; }
+.brand-name { color: #092f23; letter-spacing: .015em; font-family: Arial,sans-serif; }
+.brand-ride { display: inline-block; margin-left: 5px; align-self: flex-end; color: #0b4935; font-size: 9px; line-height: 1; font-weight: 800; letter-spacing: .08em; }
+.brand-tag { color: #51584f; letter-spacing: .16em; }
+.button-dark, .poster-pill-button, .highway-game-overlay button { background: #0b4935; color: #fffdf6; }
+.button-dark:hover, .poster-pill-button:hover { background: #073b2b; }
+.poster-car-ground { fill: #0a3829 !important; }
+.poster-road-line { stroke: rgba(9,47,35,.34) !important; }
+.poster-car-body { fill: #fffdf7 !important; stroke: #102d24 !important; stroke-width: 4 !important; }
+.poster-car-rear-shadow { fill: #d7d4ca !important; }
+.poster-car-side-light { fill: #f1eee5 !important; }
+.poster-car-window-frame { fill: #10251f !important; }
+.poster-car-window { fill: #273b36 !important; stroke: #102d24 !important; }
+.poster-car-windshield-line { stroke: #d7e0d7 !important; }
+.poster-car-door-line, .poster-car-door-handle { stroke: #9b9d93 !important; }
+.poster-car-front-grille, .poster-car-grille-line { fill: #10251f !important; stroke: #10251f !important; }
+.poster-car-headlight { fill: #f7f0d9 !important; stroke: #9b9d93 !important; }
+.poster-car-tail-light { fill: #a64b43 !important; }
+.poster-car-bumper { stroke: #102d24 !important; }
+.poster-wheel-outer { fill: #101915 !important; stroke: #b89a55 !important; }
+.poster-wheel-inner { fill: #f7f2e8 !important; stroke: #111b16 !important; }
+.poster-wheel-hub { fill: #d7d2c6 !important; stroke: #b89a55 !important; }
+.poster-wheel-spokes { stroke: #26362f !important; }
+.poster-wheel-center { fill: #b89a55 !important; }
+.poster-car-footnote span { color: #0b4935 !important; }
+.poster-bottom-meta { color: #5f6a60 !important; }
+.poster-cta-column strong { color: #092f23; }
+.poster-cta-eyebrow { color: #687268; }
+.poster-pill-button { border-radius: 999px; }
+.vayo-stats-section, .vayo-reviews-section { color: #092f23; }
+.highway-game-page { background: radial-gradient(ellipse at 50% 0%, #f2eadc 0%, #fbf7f0 55%, #f4f0e8 100%); color: #092f23; }
+.highway-game-brand, .highway-game-hud b { color: #092f23; }
+.highway-game-intro > span { color: #0b6949; }
+.highway-game-shell { border-color: #ddd8ce; }
+.highway-game-overlay > span { color: #e8d8a7; }
+@media (max-width: 700px) {
+  .brand-ride { font-size: 8px; }
+}
