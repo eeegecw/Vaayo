@@ -1309,53 +1309,7 @@ export default function PovaaApp() {
               </div>
 
               <Link href="/highway-run" className="poster-car-scene poster-car-game-link" aria-label="Play POVAA Highway Run game" title="Click to play POVAA Highway Run">
-                <svg className="poster-car-svg" viewBox="0 0 700 330" role="img" aria-labelledby="poster-car-title poster-car-desc">
-                  <title id="poster-car-title">POVAA Porsche 911</title>
-                  <desc id="poster-car-desc">A cream Porsche 911 coupe in a clean illustrated side profile.</desc>
-                  <path className="poster-car-ground" d="M63 263 605 263 661 280 122 291Z"/>
-                  <path className="poster-road-line" d="M86 303H620"/>
-                  <g className="poster-car-body-group">
-                    <path className="poster-car-rear-shadow" d="M92 216 127 184Q149 163 205 151L270 132 306 91Q326 70 366 67L443 70Q479 73 510 105L553 145 612 159Q640 168 650 199L646 238H585Q575 190 526 190 477 190 467 238H258Q248 190 199 190 150 190 141 238H96Z"/>
-                    <path className="poster-car-body" d="M88 211 124 181Q147 159 204 147L265 133 305 91Q325 69 365 66L441 69Q481 72 511 104L551 143 610 157Q641 166 651 199L646 234 585 237Q577 188 527 188 477 188 467 237H258Q249 188 199 188 149 188 141 237H95Z"/>
-                    <path className="poster-car-lower-green" d="M260 205 Q276 218 300 218 H410 Q440 218 467 205 L467 237 H258Z"/>
-                    <path className="poster-car-side-light" d="M114 205 150 178Q162 166 190 160L243 149 265 147 250 203 113 224Z"/>
-                    <path className="poster-car-window-frame" d="M267 132 306 92Q326 74 365 72L438 75Q473 77 500 108L529 141 405 145Z"/>
-                    <path className="poster-car-window" d="M281 128 313 96Q330 80 366 79L435 82Q465 84 489 111L514 136 405 140Z"/>
-                    <path className="poster-car-windshield-line" d="M403 91 415 146"/>
-                    <path className="poster-car-door-line" d="M411 157 402 224M423 160 538 158"/>
-                    <path className="poster-car-door-handle" d="M456 174h30"/>
-                    <path className="poster-car-front-grille" d="M570 190 619 199 626 218 565 216Z"/>
-                    <path className="poster-car-grille-line" d="M582 200h35M579 207h41"/>
-                    <path className="poster-car-headlight" d="m114 194 32-13 18 1-9 25-39 8Z"/>
-                    <path className="poster-car-tail-light" d="m613 179 19 8 8 21-30-5Z"/>
-                    <path className="poster-car-bumper" d="M96 230 139 234M590 236l48-3"/>
-                    <g className="poster-car-wheel" transform="translate(200 239)">
-                      <circle r="49" className="poster-wheel-outer"/>
-                      <circle r="34" className="poster-wheel-inner"/>
-                      <g className="poster-wheel-spin">
-                        <circle r="25" className="poster-wheel-hub"/>
-                        <path d="M0-24V24M-24 0H24M-17-17 17 17M17-17-17 17" className="poster-wheel-spokes"/>
-                      </g>
-                      <circle r="8" className="poster-wheel-center"/>
-                    </g>
-                    <g className="poster-car-wheel" transform="translate(527 239)">
-                      <circle r="49" className="poster-wheel-outer"/>
-                      <circle r="34" className="poster-wheel-inner"/>
-                      <g className="poster-wheel-spin">
-                        <circle r="25" className="poster-wheel-hub"/>
-                        <path d="M0-24V24M-24 0H24M-17-17 17 17M17-17-17 17" className="poster-wheel-spokes"/>
-                      </g>
-                      <circle r="8" className="poster-wheel-center"/>
-                    </g>
-                    <path className="poster-car-top-highlight" d="M287 92q18-17 44-17h107q26 0 45 24"/>
-                    <path className="poster-car-body" d="M95 211 72 216 71 229 96 232Z"/>
-                    <path className="poster-car-headlight" d="M91 197q18-9 34-8l-10 13-23 5Z"/>
-                    <path className="poster-car-tail-light" d="M631 174q17 3 23 14l-22-2Z"/>
-                    <path className="poster-car-bumper" d="M78 231h62M590 237h60"/>
-                    <path d="M331 80q22-11 51-10h55" fill="none" stroke="#fffdf7" strokeWidth="3" opacity=".85"/>
-                  </g>
-                </svg>
-                
+                <img className="poster-car-image" src="/povaa-hero.webp" alt="Forest-green Porsche 911-inspired sports car" />
               </Link>
 
               <div className="poster-cta-column poster-cta-right">

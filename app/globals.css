@@ -7195,3 +7195,8 @@ table td, table th { border-color: var(--povaa-line) !important; }
     letter-spacing: .13em !important;
   }
 }
+
+
+/* Static supplied Porsche hero image: keep the exact car artwork still. */
+.poster-car-image{display:block;width:min(100%,680px);height:auto;max-height:340px;object-fit:contain;animation:none!important;transform:none!important;}
+.poster-car-game-link{animation:none!important;}
