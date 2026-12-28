@@ -1317,6 +1317,7 @@ export default function PovaaApp() {
                   <g className="poster-car-body-group">
                     <path className="poster-car-rear-shadow" d="M92 216 127 184Q149 163 205 151L270 132 306 91Q326 70 366 67L443 70Q479 73 510 105L553 145 612 159Q640 168 650 199L646 238H585Q575 190 526 190 477 190 467 238H258Q248 190 199 190 150 190 141 238H96Z"/>
                     <path className="poster-car-body" d="M88 211 124 181Q147 159 204 147L265 133 305 91Q325 69 365 66L441 69Q481 72 511 104L551 143 610 157Q641 166 651 199L646 234 585 237Q577 188 527 188 477 188 467 237H258Q249 188 199 188 149 188 141 237H95Z"/>
+                    <path className="poster-car-lower-green" d="M260 205 Q276 218 300 218 H410 Q440 218 467 205 L467 237 H258Z"/>
                     <path className="poster-car-side-light" d="M114 205 150 178Q162 166 190 160L243 149 265 147 250 203 113 224Z"/>
                     <path className="poster-car-window-frame" d="M267 132 306 92Q326 74 365 72L438 75Q473 77 500 108L529 141 405 145Z"/>
                     <path className="poster-car-window" d="M281 128 313 96Q330 80 366 79L435 82Q465 84 489 111L514 136 405 140Z"/>
