@@ -6473,3 +6473,119 @@ body { background: var(--paper); color: var(--ink); }
 @media (max-width: 700px) {
   .brand-ride { font-size: 8px; }
 }
+
+
+/* ── POVAA premium ivory + forest-green system ── */
+:root {
+  color-scheme: light;
+  --povaa-ivory: #fbf8f1;
+  --povaa-ivory-deep: #f3eee3;
+  --povaa-card: #fffdf8;
+  --povaa-forest: #0b3b2e;
+  --povaa-forest-2: #14513d;
+  --povaa-forest-3: #1e6349;
+  --povaa-ink: #172b23;
+  --povaa-muted: #73796f;
+  --povaa-line: #dedbd0;
+  --povaa-gold: #b89a55;
+  --povaa-gold-soft: #e8d9b5;
+  --povaa-shadow: 0 18px 55px rgba(21, 48, 36, .075);
+}
+html { background: var(--povaa-ivory); }
+body, .app-shell { background: var(--povaa-ivory) !important; color: var(--povaa-ink); }
+body { accent-color: var(--povaa-forest); }
+.app-shell { --accent: var(--povaa-forest); --accent-strong: var(--povaa-forest-2); }
+.topbar, .mobile-nav-top { background: rgba(251,248,241,.96) !important; border-color: var(--povaa-line) !important; }
+.brand-mark { background: var(--povaa-forest) !important; color: var(--povaa-ivory) !important; border-radius: 5px !important; }
+.brand-name, .brand-ride { color: var(--povaa-forest) !important; }
+.brand-tag, .nav-link, .nav-login { color: #526258 !important; }
+.nav-signup, .mobile-signup, .button-dark, .button.button-dark, .pricing-cta, .poster-pill-button, .nav-mega-cta {
+  background: var(--povaa-forest) !important; color: var(--povaa-ivory) !important; border-color: var(--povaa-forest) !important;
+}
+.nav-signup:hover, .mobile-signup:hover, .button-dark:hover, .pricing-cta:hover, .poster-pill-button:hover {
+  background: var(--povaa-forest-2) !important; border-color: var(--povaa-forest-2) !important;
+}
+.button-outline, .nav-login, .small-button, .mobile-login, .nav-mega-resource, .nav-mega-item {
+  border-color: var(--povaa-line) !important; color: var(--povaa-forest) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline-color: var(--povaa-gold) !important;
+}
+.hero, .vayo-poster-hero, .poster-frame, .poster-card, .poster-panel { background-color: var(--povaa-ivory) !important; }
+.poster-title, .poster-tagline, .poster-cta-column strong, .vayo-stats-heading h2, .vayo-reviews-heading h2,
+.pricing-heading h2, .section-head h2, .help-heading h2, .page-heading h1, .page-heading h2 {
+  color: var(--povaa-forest) !important;
+}
+.poster-meta, .poster-subline, .poster-cta-eyebrow, .poster-bottom-meta, .eyebrow, .section-sub {
+  color: var(--povaa-muted) !important;
+}
+.poster-rule, .poster-bottom-rule, .vayo-review-meta, .pricing-card, .service-card, .help-card,
+.booking-panel, .data-panel, .application-card, .admin-metric-card, .vayo-reviews-stage,
+.vayo-estimator, .vayo-booking-summary, .modal, .notification-panel, .vayo-notification-panel,
+.vayo-admin-support-item, .vayo-analytics-chart, .vayo-analytics-services, .vayo-analytics-drivers {
+  border-color: var(--povaa-line) !important;
+}
+.pricing-card, .service-card, .help-card, .booking-panel, .data-panel, .application-card,
+.admin-metric-card, .vayo-reviews-stage, .vayo-estimator, .vayo-booking-summary,
+.modal, .vayo-notification-panel, .vayo-admin-support-item, .vayo-analytics-chart,
+.vayo-analytics-services, .vayo-analytics-drivers, .nav-mega, .mobile-nav-overlay {
+  background: var(--povaa-card) !important; box-shadow: var(--povaa-shadow);
+}
+.pricing-step, .service-number, .vayo-review-verified, .vayo-reviews-count, .vayo-stats-footnote,
+.vayo-booking-summary-top, .vayo-estimator-head .eyebrow, .form-hint, .field label {
+  color: var(--povaa-forest-2) !important;
+}
+.service-card-link, .pricing-cta, .help-contact-card, .nav-mega-cta { color: var(--povaa-forest) !important; }
+.service-card:hover, .pricing-card:hover, .help-card:hover { border-color: #aebcae !important; }
+.field input, .field select, .field textarea, input.input, .booking-form input, .booking-form select,
+.booking-form textarea, .vayo-admin-booking-filters input, .vayo-admin-booking-filters select {
+  background: #fffefa !important; border-color: #d7d7ca !important; color: var(--povaa-ink) !important;
+}
+.field input::placeholder, .field textarea::placeholder { color: #999b91 !important; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--povaa-forest-2) !important; box-shadow: 0 0 0 3px rgba(20,81,61,.09) !important; }
+table thead th { background: #f0eee5 !important; color: var(--povaa-forest) !important; }
+table tbody tr:nth-child(even) { background: #faf8f2 !important; }
+table td, table th { border-color: var(--povaa-line) !important; }
+.status, .vayo-booking-progress, .admin-status-dot { --status-accent: var(--povaa-forest-2); }
+.vayo-analytics-bars i, .admin-trend-track span, .vayo-analytics-progress i { background: var(--povaa-forest-2) !important; }
+.vayo-analytics-bars b { background: var(--povaa-gold) !important; }
+.vayo-review-stars .is-filled { color: var(--povaa-gold) !important; }
+.vayo-review-stars span:not(.is-filled) { color: #d8d1c2 !important; }
+.vayo-review-meta, .vayo-review-top { border-color: var(--povaa-line) !important; }
+.vayo-notification-count, .notification-count { background: var(--povaa-gold) !important; color: #1d2c23 !important; }
+.alert.success, .notice { background: #edf2e9 !important; border-color: #d4dfd0 !important; color: #244d39 !important; }
+.alert.error { background: #f8eeeb !important; border-color: #e7c9c2 !important; color: #87483e !important; }
+.site-footer, .footer-showcase { background: var(--povaa-forest) !important; color: var(--povaa-ivory) !important; }
+.footer-showcase a, .footer-showcase p, .footer-showcase span, .footer-showcase h2 { color: inherit; }
+.footer-showcase-wordmark { color: rgba(251,248,241,.12) !important; }
+.footer-car-sedan, .footer-car-suv, .footer-car-hatch { filter: sepia(.18) saturate(.72); }
+.poster-car-ground { fill: var(--povaa-forest) !important; }
+.poster-road-line { stroke: rgba(11,59,46,.35) !important; }
+.poster-car-body { fill: #fffdf7 !important; stroke: #18352a !important; stroke-width: 4 !important; }
+.poster-car-rear-shadow { fill: #d5d3c8 !important; }
+.poster-car-side-light { fill: #f2eee4 !important; }
+.poster-car-window-frame { fill: #142a22 !important; }
+.poster-car-window { fill: #2c4038 !important; stroke: #142a22 !important; }
+.poster-car-windshield-line { stroke: #e5e8dd !important; }
+.poster-car-door-line, .poster-car-door-handle { stroke: #9ba69b !important; }
+.poster-car-front-grille, .poster-car-grille-line { fill: #142a22 !important; stroke: #142a22 !important; }
+.poster-car-headlight { fill: #f7f0d8 !important; stroke: #b7b19f !important; }
+.poster-car-tail-light { fill: #a94b43 !important; }
+.poster-car-bumper { stroke: #142a22 !important; }
+.poster-wheel-outer { fill: #111a15 !important; stroke: var(--povaa-gold) !important; }
+.poster-wheel-inner { fill: #f5f0e6 !important; stroke: #18231c !important; }
+.poster-wheel-hub { fill: #d6d1c5 !important; stroke: var(--povaa-gold) !important; }
+.poster-wheel-spokes { stroke: #29382f !important; }
+.poster-wheel-center { fill: var(--povaa-gold) !important; }
+.poster-car-top-highlight { stroke: #fffdf7 !important; }
+.vayo-intro-screen { background: var(--povaa-ivory) !important; color: var(--povaa-forest) !important; }
+.vayo-intro-wheel { color: var(--povaa-forest) !important; }
+.highway-game-page { background: var(--povaa-ivory) !important; color: var(--povaa-ink) !important; }
+.highway-game-shell { background: var(--povaa-card) !important; border-color: var(--povaa-line) !important; }
+.highway-game-brand, .highway-game-hud b { color: var(--povaa-forest) !important; }
+.highway-game-overlay button { background: var(--povaa-forest) !important; color: var(--povaa-ivory) !important; }
+@media (max-width: 700px) {
+  .topbar { background: var(--povaa-ivory) !important; }
+  .poster-main-row { background: transparent; }
+  .mobile-nav-overlay { background: var(--povaa-ivory) !important; }
+}
