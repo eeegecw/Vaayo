@@ -7468,3 +7468,25 @@ table td, table th { border-color: var(--povaa-line) !important; }
     overflow-wrap: normal !important;
   }
 }
+
+
+/* Keep RIDE attached to the end of POVAA on mobile, like the desktop wordmark. */
+@media (max-width: 680px) {
+  .hero.vayo-poster-hero > .poster-title-wrap > h1.poster-title {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    white-space: nowrap !important;
+  }
+  .hero.vayo-poster-hero .poster-ride-word {
+    display: inline-block !important;
+    align-self: auto !important;
+    margin: 0 0 0 1px !important;
+    font-size: clamp(11px, 3.1vw, 16px) !important;
+    line-height: 1 !important;
+    letter-spacing: -.035em !important;
+    transform: translateY(-.02em) !important;
+  }
+}
