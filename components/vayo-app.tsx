@@ -1280,7 +1280,7 @@ export default function PovaaApp() {
           <main className="hero vayo-poster-hero" id="home">
             <div className="poster-title-wrap">
               <h1 className="poster-title">
-                <span>THE POVAA</span>
+                <span>POVAA</span><small className="poster-ride-word">RIDE</small>
               </h1>
             </div>
 
