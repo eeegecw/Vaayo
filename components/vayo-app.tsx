@@ -111,7 +111,7 @@ function AnimatedMetric({ value }: { value: number }) {
   return <>{display.toLocaleString("en-IN")}</>;
 }
 
-export default function VayoApp() {
+export default function PovaaApp() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const configured = Boolean(supabase);
   const [user, setUser] = useState<User | null>(null);
@@ -394,7 +394,7 @@ export default function VayoApp() {
     setSupportBusy(false);
     if (error) setNotice(error.message);
     else {
-      setNotice(supportType === "cancellation" ? "Cancellation request sent. Your booking remains active until VAYO reviews it." : "Your support request has been sent to VAYO.");
+      setNotice(supportType === "cancellation" ? "Cancellation request sent. Your booking remains active until POVAA reviews it." : "Your support request has been sent to POVAA.");
       setSupportType("support"); setSupportBookingId(""); setSupportSubject(""); setSupportMessage(""); setSupportReason("");
       await refreshSupportRequests();
     }
@@ -420,7 +420,7 @@ export default function VayoApp() {
     const { error } = await supabase.from("customer_reviews").insert({ booking_id: reviewBookingId, customer_id: user.id, rating: reviewRating, review_text: cleanReview });
     setReviewBusy(false);
     if (error) setNotice(error.code === "23505" ? "You have already reviewed this completed trip." : error.message);
-    else { setNotice("Thank you! Your verified trip review is now visible on VAYO."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await supabase.from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
+    else { setNotice("Thank you! Your verified trip review is now visible on POVAA."); setReviewText(""); setReviewBookingId(""); setReviewRating(5); const { data } = await supabase.from("vayo_public_reviews").select("id,booking_id,rating,review_text,created_at").order("created_at", { ascending: false }).limit(6); setCustomerReviews(data ?? []); }
   }
 
   useEffect(() => {
@@ -544,7 +544,7 @@ export default function VayoApp() {
     const { error } = await supabase.from("saved_locations").insert({ user_id: user.id, label, address });
     setSavedLocationBusy(false);
     if (error) setNotice(error.message);
-    else { setNotice("Location saved to your VAYO account."); setSavedLocationAddress(""); await refreshSavedLocations(); }
+    else { setNotice("Location saved to your POVAA account."); setSavedLocationAddress(""); await refreshSavedLocations(); }
   }
 
   async function deleteSavedLocation(locationId: string) {
@@ -679,7 +679,7 @@ export default function VayoApp() {
         await hydrateAccount(data.user);
         setAuthOpen(false);
         setPassword("");
-        setAuthMessage("Your VAYO account is ready.");
+        setAuthMessage("Your POVAA account is ready.");
       } else {
         setAuthMessage("Account created. Check your email for a confirmation link before signing in.");
       }
@@ -711,7 +711,7 @@ export default function VayoApp() {
     setNotice("");
     if (bookingBusy) return;
     if (!supabase) {
-      setNotice("Booking service is temporarily unavailable. Please call VAYO at 9961441424.");
+      setNotice("Booking service is temporarily unavailable. Please call POVAA at 9961441424.");
       return;
     }
 
@@ -734,7 +734,7 @@ export default function VayoApp() {
       // Generate a cryptographically secure device access token before creating the booking.
       const randomBytes = new Uint8Array(32);
       if (!window.crypto?.getRandomValues) {
-        throw new Error("This browser does not support secure booking access. Please update your browser or call VAYO at 9961441424.");
+        throw new Error("This browser does not support secure booking access. Please update your browser or call POVAA at 9961441424.");
       }
       window.crypto.getRandomValues(randomBytes);
       const trackingToken = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -750,7 +750,7 @@ export default function VayoApp() {
         p_tracking_token: trackingToken,
       });
       if (error) throw new Error(error.message || "We couldn't submit your request.");
-      if (!bookingId) throw new Error("VAYO did not return a booking reference. Please try again.");
+      if (!bookingId) throw new Error("POVAA did not return a booking reference. Please try again.");
 
       const nextTokens = [trackingToken, ...guestTrackingTokens].slice(0, 50);
       let trackingSaved = false;
@@ -776,13 +776,13 @@ export default function VayoApp() {
       window.scrollTo({ top: 0, behavior: "smooth" });
       const reference = "#" + String(bookingId).slice(0, 7).toUpperCase();
       setNotice(trackingSaved
-        ? "Booking request received! Your reference is " + reference + ". Your booking is saved on this device. VAYO will contact you on " + normalizedPhone + "."
-        : "Your booking was received! Reference: " + reference + ". This browser blocks device storage, so keep this tab open to track the request. VAYO will contact you on " + normalizedPhone + ".");
+        ? "Booking request received! Your reference is " + reference + ". Your booking is saved on this device. POVAA will contact you on " + normalizedPhone + "."
+        : "Your booking was received! Reference: " + reference + ". This browser blocks device storage, so keep this tab open to track the request. POVAA will contact you on " + normalizedPhone + ".");
       setDestination("");
       setScheduledAt("");
       setDurationHours("2");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "We couldn't submit your request. Please check your connection and try again, or call VAYO at 9961441424.");
+      setNotice(error instanceof Error ? error.message : "We couldn't submit your request. Please check your connection and try again, or call POVAA at 9961441424.");
     } finally {
       setBookingBusy(false);
     }
@@ -822,7 +822,7 @@ export default function VayoApp() {
     const { error } = await supabase.rpc("respond_to_booking_quote", { p_booking_id: bookingId, p_accept: accept });
     setAdminBusyId("");
     if (error) setNotice(error.message);
-    else { setNotice(accept ? "Quote accepted. VAYO will arrange your driver." : "Quote declined."); await refreshBookings(); }
+    else { setNotice(accept ? "Quote accepted. POVAA will arrange your driver." : "Quote declined."); await refreshBookings(); }
   }
 
   async function updateQuote(booking: Booking) {
@@ -914,7 +914,7 @@ export default function VayoApp() {
     if (error) {
       setNotice(error.message);
     } else {
-      setNotice(accept ? "Quote accepted. VAYO will confirm your driver details." : "Quote declined. Your request has been declined.");
+      setNotice(accept ? "Quote accepted. POVAA will confirm your driver details." : "Quote declined. Your request has been declined.");
       const { data, error: refreshError } = await supabase.rpc("get_guest_booking_progress", { p_tracking_tokens: guestTrackingTokens });
       if (!refreshError) setGuestBookings((data ?? []) as GuestBookingProgress[]);
     }
@@ -1066,9 +1066,9 @@ export default function VayoApp() {
   return (
     <div className="app-shell" id="top">
       <header className="topbar">
-        <Link href="/" className="brand" aria-label="VAYO home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
-          <span className="brand-mark">V</span>
-          <span><span className="brand-name">VAYO</span><span className="brand-tag">PERSONAL DRIVER SERVICE</span></span>
+        <Link href="/" className="brand" aria-label="POVAA home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
+          <span className="brand-mark">P</span>
+          <span><span className="brand-name">POVAA</span><span className="brand-ride">RIDE</span><span className="brand-tag">PERSONAL DRIVER SERVICE</span></span>
         </Link>
 
         <div className="top-actions">
@@ -1132,9 +1132,9 @@ export default function VayoApp() {
               {desktopMenuOpen === "services" && (
                 <>
                   <div className="nav-mega-intro">
-                    <span className="nav-mega-kicker">VAYO SERVICES</span>
+                    <span className="nav-mega-kicker">POVAA SERVICES</span>
                     <h2>One driver. Three ways to travel.</h2>
-                    <p>Choose the kind of help you need. A VAYO driver comes to you and drives your own car.</p>
+                    <p>Choose the kind of help you need. A POVAA driver comes to you and drives your own car.</p>
                     <button className="nav-mega-cta" onClick={() => goToHomeSection("book-driver")}>Book a driver <ArrowRight size={15}/></button>
                   </div>
                   <div className="nav-mega-content">
@@ -1157,10 +1157,10 @@ export default function VayoApp() {
                   <div className="nav-mega-intro">
                     <span className="nav-mega-kicker">HERE TO HELP</span>
                     <h2>Everything you need to get moving.</h2>
-                    <p>Find out how the service works, get help with a booking, or learn how to join the VAYO driver network.</p>
+                    <p>Find out how the service works, get help with a booking, or learn how to join the POVAA driver network.</p>
                   </div>
                   <div className="nav-mega-content">
-                    <span className="nav-mega-label">EXPLORE VAYO</span>
+                    <span className="nav-mega-label">EXPLORE POVAA</span>
                     <div className="nav-mega-resource-grid">
                       <button className="nav-mega-resource" onClick={() => goToHomeSection("top")}>
                         <strong>How it works</strong><small>See how a driver request becomes a confirmed trip.</small><ArrowUpRight size={16}/>
@@ -1169,7 +1169,7 @@ export default function VayoApp() {
                         <strong>Customer help</strong><small>Find the right place to start with your booking.</small><ArrowUpRight size={16}/>
                       </button>
                       <button className="nav-mega-resource" onClick={() => go("driver")}>
-                        <strong>Driver opportunities</strong><small>Learn about applying to drive with VAYO.</small><ArrowUpRight size={16}/>
+                        <strong>Driver opportunities</strong><small>Learn about applying to drive with POVAA.</small><ArrowUpRight size={16}/>
                       </button>
                     </div>
                   </div>
@@ -1181,7 +1181,7 @@ export default function VayoApp() {
                   <div className="nav-mega-intro">
                     <span className="nav-mega-kicker">CLEAR BEFORE YOU CONFIRM</span>
                     <h2>Your fare, shared upfront.</h2>
-                    <p>VAYO reviews each request and shares the fare with you before the booking moves ahead.</p>
+                    <p>POVAA reviews each request and shares the fare with you before the booking moves ahead.</p>
                     <button className="nav-mega-cta" onClick={() => goToHomeSection("charges")}>Explore fare process <ArrowRight size={15}/></button>
                   </div>
                   <div className="nav-mega-content">
@@ -1191,7 +1191,7 @@ export default function VayoApp() {
                         <strong>How fares work</strong><small>Understand when your price is shared and approved.</small><ArrowUpRight size={16}/>
                       </button>
                       <button className="nav-mega-resource" onClick={() => goToHomeSection("book-driver")}>
-                        <strong>Request a quote</strong><small>Send your trip details to the VAYO team.</small><ArrowUpRight size={16}/>
+                        <strong>Request a quote</strong><small>Send your trip details to the POVAA team.</small><ArrowUpRight size={16}/>
                       </button>
                     </div>
                   </div>
@@ -1202,11 +1202,11 @@ export default function VayoApp() {
         )}
 
         {menuOpen && (
-          <div className="mobile-nav-overlay" role="dialog" aria-modal="true" aria-label="VAYO navigation">
+          <div className="mobile-nav-overlay" role="dialog" aria-modal="true" aria-label="POVAA navigation">
             <div className="mobile-nav-top">
-              <Link href="/" className="brand" aria-label="VAYO home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
+              <Link href="/" className="brand" aria-label="POVAA home" title="Go to home" onClick={(e) => { e.preventDefault(); goHome(); }}>
                 <span className="brand-mark">V</span>
-                <span><span className="brand-name">VAYO</span><span className="brand-tag">PERSONAL DRIVER SERVICE</span></span>
+                <span><span className="brand-name">POVAA</span><span className="brand-tag">PERSONAL DRIVER SERVICE</span></span>
               </Link>
               <div className="mobile-nav-actions">
                 {!user ? (
@@ -1280,7 +1280,7 @@ export default function VayoApp() {
           <main className="hero vayo-poster-hero" id="home">
             <div className="poster-title-wrap">
               <h1 className="poster-title">
-                <span>THE VAYO</span>
+                <span>THE POVAA</span>
               </h1>
             </div>
 
@@ -1308,18 +1308,18 @@ export default function VayoApp() {
                 </button>
               </div>
 
-              <Link href="/highway-run" className="poster-car-scene poster-car-game-link" aria-label="Play VAYO Highway Run game" title="Click to play VAYO Highway Run">
+              <Link href="/highway-run" className="poster-car-scene poster-car-game-link" aria-label="Play POVAA Highway Run game" title="Click to play POVAA Highway Run">
                 <svg className="poster-car-svg" viewBox="0 0 700 330" role="img" aria-labelledby="poster-car-title poster-car-desc">
-                  <title id="poster-car-title">VAYO classic convertible</title>
-                  <desc id="poster-car-desc">A light-blue open-top car, drawn in a flat retro poster style.</desc>
+                  <title id="poster-car-title">POVAA Porsche 911</title>
+                  <desc id="poster-car-desc">A cream Porsche 911 coupe in a clean illustrated side profile.</desc>
                   <path className="poster-car-ground" d="M63 263 605 263 661 280 122 291Z"/>
                   <path className="poster-road-line" d="M86 303H620"/>
                   <g className="poster-car-body-group">
-                    <path className="poster-car-rear-shadow" d="M105 214 144 177 226 156 272 98Q290 77 328 75H436Q470 75 496 104L548 153 607 169Q635 178 644 206L638 244H585Q575 193 526 193 477 193 468 244H258Q248 193 199 193 151 193 143 244H98Z"/>
-                    <path className="poster-car-body" d="M92 207 130 174Q145 158 180 151L239 139 281 91Q297 73 329 72H437Q470 72 494 101L539 148 598 164Q628 173 639 205L635 237 585 239Q578 188 527 188 475 188 467 239H258Q250 188 200 188 150 188 141 239H96Z"/>
+                    <path className="poster-car-rear-shadow" d="M92 216 127 184Q149 163 205 151L270 132 306 91Q326 70 366 67L443 70Q479 73 510 105L553 145 612 159Q640 168 650 199L646 238H585Q575 190 526 190 477 190 467 238H258Q248 190 199 190 150 190 141 238H96Z"/>
+                    <path className="poster-car-body" d="M88 211 124 181Q147 159 204 147L265 133 305 91Q325 69 365 66L441 69Q481 72 511 104L551 143 610 157Q641 166 651 199L646 234 585 237Q577 188 527 188 477 188 467 237H258Q249 188 199 188 149 188 141 237H95Z"/>
                     <path className="poster-car-side-light" d="M114 205 150 178Q162 166 190 160L243 149 265 147 250 203 113 224Z"/>
-                    <path className="poster-car-window-frame" d="M257 139 293 96Q305 82 330 81H436Q462 81 483 107L516 146 405 151Z"/>
-                    <path className="poster-car-window" d="M276 134 307 99Q316 90 335 90H431Q452 90 468 109L495 140 402 144Z"/>
+                    <path className="poster-car-window-frame" d="M267 132 306 92Q326 74 365 72L438 75Q473 77 500 108L529 141 405 145Z"/>
+                    <path className="poster-car-window" d="M281 128 313 96Q330 80 366 79L435 82Q465 84 489 111L514 136 405 140Z"/>
                     <path className="poster-car-windshield-line" d="M403 91 415 146"/>
                     <path className="poster-car-door-line" d="M411 157 402 224M423 160 538 158"/>
                     <path className="poster-car-door-handle" d="M456 174h30"/>
@@ -1354,7 +1354,7 @@ export default function VayoApp() {
 
               <div className="poster-cta-column poster-cta-right">
                 <span className="poster-cta-eyebrow">WANT TO DRIVE?</span>
-                <strong>JOIN THE<br/>VAYO NETWORK</strong>
+                <strong>JOIN THE<br/>POVAA NETWORK</strong>
                 <button className="poster-pill-button" onClick={() => user ? go("driver") : openAuth("signup")}>
                   BECOME A DRIVER <ArrowUpRight size={15}/>
                 </button>
@@ -1364,15 +1364,15 @@ export default function VayoApp() {
             <div className="poster-bottom-rule" />
             <div className="poster-bottom-meta">
               <span>STARTING IN WAYANAD, KERALA</span>
-              <span>YOUR CAR STAYS YOURS <i>·</i> VAYO / 01</span>
+              <span>YOUR CAR STAYS YOURS <i>·</i> POVAA / 01</span>
             </div>
           </main>
 
-          <section className="vayo-stats-section" aria-label="VAYO service statistics">
+          <section className="vayo-stats-section" aria-label="POVAA service statistics">
             <div className="vayo-stats-heading">
-              <span className="eyebrow">VAYO IN NUMBERS</span>
+              <span className="eyebrow">POVAA IN NUMBERS</span>
               <h2>Every journey adds up.</h2>
-              <p>Real numbers from the VAYO platform, updated from our booking database.</p>
+              <p>Real numbers from the POVAA platform, updated from our booking database.</p>
             </div>
             <div className="vayo-stats-grid">
               <article className="vayo-stat-item">
@@ -1388,7 +1388,7 @@ export default function VayoApp() {
                 <span className="vayo-stat-label">CUSTOMERS SERVED</span>
               </article>
             </div>
-            <span className="vayo-stats-footnote">LIVE COUNTS · SOURCED FROM VAYO BOOKINGS &amp; PROFILES</span>
+            <span className="vayo-stats-footnote">LIVE COUNTS · SOURCED FROM POVAA BOOKINGS &amp; PROFILES</span>
           </section>
 
           <section className="vayo-reviews-section" aria-label="Verified customer reviews">
@@ -1401,7 +1401,7 @@ export default function VayoApp() {
               <div className="vayo-reviews-stage" aria-live="polite">
                 {customerReviews.map((review, index) => <article className={`vayo-review-card vayo-review-slide ${index === activeReviewIndex ? "is-active" : index === (activeReviewIndex + 1) % customerReviews.length ? "is-next" : ""}`} key={review.id} aria-hidden={index !== activeReviewIndex}>
                   <div className="vayo-review-top"><span className="vayo-review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <span key={i} className={i < review.rating ? "is-filled" : ""}>★</span>)}</span><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED TRIP</span></div>
-                  <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>VAYO customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
+                  <p>“{review.review_text}”</p><div className="vayo-review-meta"><strong>POVAA customer</strong><span>{new Date(review.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span></div>
                 </article>)}
               </div>
               <div className="vayo-reviews-controls">
@@ -1421,7 +1421,7 @@ export default function VayoApp() {
             <div className="pricing-heading">
               <div className="eyebrow">Before you book</div>
               <h2>No guesswork on the fare.</h2>
-              <p>Send us the details of your trip. The VAYO team will review the request and share a price for you to accept before the booking is confirmed.</p>
+              <p>Send us the details of your trip. The POVAA team will review the request and share a price for you to accept before the booking is confirmed.</p>
             </div>
             <div className="pricing-cards">
               <article className="pricing-card">
@@ -1432,7 +1432,7 @@ export default function VayoApp() {
               <article className="pricing-card">
                 <span className="pricing-step">02 / REVIEW</span>
                 <h3>See your fare first</h3>
-                <p>We send you the fare through your VAYO account. No price is made up on this page.</p>
+                <p>We send you the fare through your POVAA account. No price is made up on this page.</p>
               </article>
               <article className="pricing-card">
                 <span className="pricing-step">03 / DECIDE</span>
@@ -1468,7 +1468,7 @@ export default function VayoApp() {
               <aside className="booking-aside">
                 <div className="eyebrow">Make a request</div>
                 <h2>We&apos;ll take it from here.</h2>
-                <p>Share the basics of your trip. The VAYO team will check the details, send you a fare and arrange a driver once you accept.</p>
+                <p>Share the basics of your trip. The POVAA team will check the details, send you a fare and arrange a driver once you accept.</p>
                 <div className="aside-note"><ShieldCheck size={17}/> Driver applications are reviewed before approval.</div>
               </aside>
               <form className="booking-form" onSubmit={submitBooking}>
@@ -1494,7 +1494,7 @@ export default function VayoApp() {
                   <div className="field"><label htmlFor="datetime">DATE &amp; TIME</label><input id="datetime" type="datetime-local" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)}/><small className="vayo-field-hint">Leave blank if you need the earliest available driver.</small></div>
                 </div>
                 <div className="vayo-booking-summary" aria-live="polite">
-                  <div className="vayo-booking-summary-top"><span>YOUR REQUEST</span><span className="vayo-booking-summary-badge">VAYO DRIVER</span></div>
+                  <div className="vayo-booking-summary-top"><span>YOUR REQUEST</span><span className="vayo-booking-summary-badge">POVAA DRIVER</span></div>
                   <div className="vayo-booking-summary-route"><div><small>PICKUP</small><strong>{pickup.trim() || "Pickup location"}</strong></div><ArrowRight size={16}/><div><small>DESTINATION</small><strong>{destination.trim() || (service === "one_way" ? "Add destination" : "Flexible route")}</strong></div></div>
                   <div className="vayo-booking-summary-meta"><div><small>SERVICE</small><strong>{services.find((item) => item.id === service)?.title}</strong></div><div><small>WHEN</small><strong>{scheduledAt ? formatDateTime(new Date(scheduledAt).toISOString(), "Scheduled") : "As soon as possible"}</strong></div>{service === "hourly" && <div><small>DURATION</small><strong>{durationHours} hours</strong></div>}{service === "full_day" && <div><small>DURATION</small><strong>{durationDays} {Number(durationDays) === 1 ? "day" : "days"}</strong></div>}</div>
                 </div>
@@ -1504,9 +1504,9 @@ export default function VayoApp() {
                   {service === "one_way" && <p className="vayo-estimator-detail">Billable distance: {Math.max(Number(estimateDistance) || 0, 20)} km × {rupees(pricingSettings?.per_km_rate ?? 10)}/km. Minimum charge: {rupees(Math.max(20 * (pricingSettings?.per_km_rate ?? 10), pricingSettings?.minimum_fare ?? 0))}. Fuel not included.</p>}{service === "hourly" && <p className="vayo-estimator-detail">{durationHours} hour(s) × hourly rate</p>}
                   {service === "full_day" && <p className="vayo-estimator-detail">{durationDays} day(s) × {rupees(pricingSettings?.full_day_rate ?? 2000)}/day. Fuel costs excluded.</p>}
                   <div className="vayo-estimator-total">{estimatedFare !== null ? rupees(estimatedFare) : "Not configured yet"}</div>
-                  <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the VAYO team after reviewing your request." : "VAYO admin needs to configure pricing rates before estimates can be shown."}</small>
+                  <small>{estimatedFare !== null ? "Estimate only. Final fare is confirmed by the POVAA team after reviewing your request." : "POVAA admin needs to configure pricing rates before estimates can be shown."}</small>
                 </div>
-                <div className="form-foot"><span className="form-hint">No fare is charged at this stage. VAYO will share the admin-approved price with you.</span><button className="button button-dark" type="submit" disabled={bookingBusy}>{bookingBusy ? <Loader2 size={15} className="spinner"/> : null} Request a driver <ArrowRight size={14}/></button></div>
+                <div className="form-foot"><span className="form-hint">No fare is charged at this stage. POVAA will share the admin-approved price with you.</span><button className="button button-dark" type="submit" disabled={bookingBusy}>{bookingBusy ? <Loader2 size={15} className="spinner"/> : null} Request a driver <ArrowRight size={14}/></button></div>
               </form>
             </div>
           </section>
@@ -1524,7 +1524,7 @@ export default function VayoApp() {
                   <span className="help-card-label">FOR CUSTOMERS</span>
                   <h3>Looking for a driver?</h3>
                   <p>Send us your trip details and we’ll get back to you with a fare.</p>
-                  <a className="help-contact-card" href="tel:9961441424" aria-label="Call VAYO at 9961441424">
+                  <a className="help-contact-card" href="tel:9961441424" aria-label="Call POVAA at 9961441424">
                     <span className="help-contact-icon"><Phone size={15}/></span>
                     <span><small>CALL US DIRECTLY</small><strong>9961441424</strong></span>
                   </a>
@@ -1537,7 +1537,7 @@ export default function VayoApp() {
                   <span className="help-card-label">FOR DRIVERS</span>
                   <h3>Interested in driving?</h3>
                   <p>Apply to join the local driver network. We’ll review your details before approval.</p>
-                  <a className="help-contact-card help-contact-card-whatsapp" href="https://wa.me/919961441424" target="_blank" rel="noopener noreferrer" aria-label="Message VAYO on WhatsApp at 9961441424">
+                  <a className="help-contact-card help-contact-card-whatsapp" href="https://wa.me/919961441424" target="_blank" rel="noopener noreferrer" aria-label="Message POVAA on WhatsApp at 9961441424">
                     <span className="help-contact-icon"><MessageCircle size={15}/></span>
                     <span><small>CHAT WITH US ON WHATSAPP</small><strong>9961441424</strong></span>
                   </a>
@@ -1566,8 +1566,8 @@ export default function VayoApp() {
                   <p className="section-sub">{b.scheduled_at ? formatDateTime(b.scheduled_at,"Scheduled") : "As soon as possible"} · Requested {formatDate(b.created_at,"Recently")}</p>
                   {!terminal && <div className="vayo-guest-progress">{stages.map((stage,index) => <div className={index <= current ? "vayo-progress-step done" : "vayo-progress-step"} key={stage}><span>{index < current ? "✓" : index + 1}</span><small>{labels[stage]}</small></div>)}</div>}
                   <div className="vayo-guest-booking-meta"><div><small>FARE</small><strong>{b.quoted_fare !== null ? rupees(Number(b.quoted_fare)) : "Awaiting quote"}</strong></div>{b.driver_name && <div><small>DRIVER</small><strong>{b.driver_name}</strong>{b.driver_phone && <a href={`tel:${b.driver_phone}`}>{b.driver_phone}</a>}</div>}</div>
-                  {b.status === "quoted" && b.quoted_fare !== null && <div className="vayo-guest-quote-actions"><p>VAYO has shared a fare quote. Would you like to accept it?</p><div><button className="button button-dark" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,true)}>{adminBusyId === b.id ? "Please wait…" : "Accept quote"}</button><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,false)}>Decline quote</button></div></div>}
-                  {b.status === "confirmed" && <p className="vayo-guest-confirmed-note">Your quote is accepted. VAYO is arranging the driver.</p>}
+                  {b.status === "quoted" && b.quoted_fare !== null && <div className="vayo-guest-quote-actions"><p>POVAA has shared a fare quote. Would you like to accept it?</p><div><button className="button button-dark" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,true)}>{adminBusyId === b.id ? "Please wait…" : "Accept quote"}</button><button className="small-button" disabled={adminBusyId === b.id} onClick={() => void respondToGuestQuote(b.id,b.tracking_token,false)}>Decline quote</button></div></div>}
+                  {b.status === "confirmed" && <p className="vayo-guest-confirmed-note">Your quote is accepted. POVAA is arranging the driver.</p>}
                   {b.status === "completed" && !b.review_submitted && <form className="vayo-guest-review" onSubmit={(event) => { event.preventDefault(); void submitGuestReview(b.id,b.tracking_token); }}>
                     <div><strong>Your trip is complete — how was your experience?</strong><span>Share a rating and feedback. No account needed.</span></div>
                     <label>YOUR RATING<select value={(guestReviewDrafts[b.id]?.rating ?? 5)} onChange={(event) => setGuestReviewDrafts((current) => ({ ...current, [b.id]: { rating: Number(event.target.value), text: current[b.id]?.text ?? "" } }))}><option value={5}>★★★★★ — Excellent</option><option value={4}>★★★★☆ — Very good</option><option value={3}>★★★☆☆ — Good</option><option value={2}>★★☆☆☆ — Fair</option><option value={1}>★☆☆☆☆ — Poor</option></select></label>
@@ -1585,12 +1585,12 @@ export default function VayoApp() {
 
       {view === "bookings" && (
         <main className="page-content">
-          <div className="page-heading"><div><div className="eyebrow">Your VAYO account</div><h1>My bookings</h1><p className="section-sub">Track requests, review fares and see your trip history.</p></div><button className="button button-dark" onClick={() => go("home")}>New booking <ArrowRight size={14}/></button></div>
+          <div className="page-heading"><div><div className="eyebrow">Your POVAA account</div><h1>My bookings</h1><p className="section-sub">Track requests, review fares and see your trip history.</p></div><button className="button button-dark" onClick={() => go("home")}>New booking <ArrowRight size={14}/></button></div>
           <section className="data-panel vayo-driver-directory">
-            <div className="data-panel-head"><div><h3>Meet our drivers</h3><span className="section-sub">Verified VAYO driver partners, with experience and customer ratings.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED PARTNERS</span></div>
+            <div className="data-panel-head"><div><h3>Meet our drivers</h3><span className="section-sub">Verified POVAA driver partners, with experience and customer ratings.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> VERIFIED PARTNERS</span></div>
             {driverDirectory.length === 0 ? <div className="empty-state">No verified driver profiles are available yet.</div> : <div className="vayo-driver-grid">{driverDirectory.map((driver) => <article className="vayo-driver-card" key={driver.user_id}>
-              <div className="vayo-driver-avatar">{driver.photo_url ? <img src={driver.photo_url} alt={driver.full_name || "VAYO driver"} /> : <span>{(driver.full_name || "V").trim().charAt(0).toUpperCase()}</span>}</div>
-              <div className="vayo-driver-main"><div className="vayo-driver-name">{driver.full_name || "VAYO driver"} <span className="vayo-driver-verified"><ShieldCheck size={12}/> Verified</span></div>
+              <div className="vayo-driver-avatar">{driver.photo_url ? <img src={driver.photo_url} alt={driver.full_name || "POVAA driver"} /> : <span>{(driver.full_name || "V").trim().charAt(0).toUpperCase()}</span>}</div>
+              <div className="vayo-driver-main"><div className="vayo-driver-name">{driver.full_name || "POVAA driver"} <span className="vayo-driver-verified"><ShieldCheck size={12}/> Verified</span></div>
                 <div className="vayo-driver-meta"><span>{driver.experience_years} years experience</span><span>★ {Number(driver.rating).toFixed(1)} ({driver.review_count} reviews)</span></div>
                 {driver.bio && <p>{driver.bio}</p>}
               </div>
@@ -1615,7 +1615,7 @@ export default function VayoApp() {
             <div className="stat-card"><CheckCircle2 className="stat-icon" size={19}/><div className="stat-label">Quoted fares</div><div className="stat-value">{myBookings.filter((b) => b.quoted_fare !== null).length}</div></div>
           </div>
           <section className="data-panel vayo-support-panel">
-            <div className="data-panel-head"><div><h3>Need help with a booking?</h3><span className="section-sub">Contact VAYO support or request a cancellation.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> PRIVATE SUPPORT</span></div>
+            <div className="data-panel-head"><div><h3>Need help with a booking?</h3><span className="section-sub">Contact POVAA support or request a cancellation.</span></div><span className="vayo-review-verified"><ShieldCheck size={13}/> PRIVATE SUPPORT</span></div>
             <form className="vayo-support-form" onSubmit={submitSupportRequest}>
               <div className="field"><label htmlFor="support-type">WHAT DO YOU NEED?</label><select id="support-type" value={supportType} onChange={(e) => { const value = e.target.value as "support" | "issue" | "cancellation"; setSupportType(value); setSupportReason(""); }}><option value="support">General support</option><option value="issue">Report a booking issue</option><option value="cancellation">Request cancellation</option></select></div>
               <div className="field"><label htmlFor="support-booking">RELATED BOOKING {supportType === "cancellation" ? "(REQUIRED)" : "(OPTIONAL)"}</label><select id="support-booking" value={supportBookingId} onChange={(e) => setSupportBookingId(e.target.value)} required={supportType === "cancellation"}><option value="">Select a booking</option>{myBookings.filter((b) => supportType !== "cancellation" || ["requested","quoted","confirmed","assigned"].includes(b.status)).map((b) => <option key={b.id} value={b.id}>#{b.id.slice(0,7).toUpperCase()} · {b.pickup} → {b.destination || "Flexible"}</option>)}</select></div>
@@ -1624,13 +1624,13 @@ export default function VayoApp() {
               <div className="field support-message-field"><label htmlFor="support-message">MESSAGE</label><textarea id="support-message" value={supportMessage} onChange={(e) => setSupportMessage(e.target.value)} minLength={8} maxLength={1200} rows={4} placeholder="Tell our team how we can help…" required /></div>
               <button className="button button-dark" type="submit" disabled={supportBusy}>{supportBusy ? <Loader2 size={14} className="spinner"/> : <MessageCircle size={14}/>} {supportType === "cancellation" ? "Send cancellation request" : "Send support request"} <ArrowRight size={14}/></button>
             </form>
-            <div className="vayo-support-history"><h4>Your support requests</h4>{supportRequests.filter((r) => r.customer_id === user?.id).length === 0 ? <p>No support requests yet.</p> : supportRequests.filter((r) => r.customer_id === user?.id).map((r) => <article className="vayo-support-item" key={r.id}><div><strong>{r.subject}</strong><span>{r.request_type.replaceAll("_"," ")} · {formatDateTime(r.created_at,"Recently submitted")}</span></div><span className={`status ${r.status}`}>{prettyStatus(r.status)}</span>{r.admin_note && <p className="vayo-support-admin-note">VAYO: {r.admin_note}</p>}</article>)}</div>
-            <p className="vayo-support-footnote">Cancellation requests are reviewed by the VAYO team. A booking is not cancelled until your request is approved.</p>
+            <div className="vayo-support-history"><h4>Your support requests</h4>{supportRequests.filter((r) => r.customer_id === user?.id).length === 0 ? <p>No support requests yet.</p> : supportRequests.filter((r) => r.customer_id === user?.id).map((r) => <article className="vayo-support-item" key={r.id}><div><strong>{r.subject}</strong><span>{r.request_type.replaceAll("_"," ")} · {formatDateTime(r.created_at,"Recently submitted")}</span></div><span className={`status ${r.status}`}>{prettyStatus(r.status)}</span>{r.admin_note && <p className="vayo-support-admin-note">POVAA: {r.admin_note}</p>}</article>)}</div>
+            <p className="vayo-support-footnote">Cancellation requests are reviewed by the POVAA team. A booking is not cancelled until your request is approved.</p>
           </section>
                     {myBookings.some((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)) && (
             <div className="data-panel vayo-review-form-panel">
-              <div className="data-panel-head"><h3>Share your VAYO experience</h3><span className="vayo-review-verified"><ShieldCheck size={13}/> COMPLETED TRIP ONLY</span></div>
-              <p className="section-sub">Your review is linked to a completed booking, so visitors can trust it came from a real VAYO customer.</p>
+              <div className="data-panel-head"><h3>Share your POVAA experience</h3><span className="vayo-review-verified"><ShieldCheck size={13}/> COMPLETED TRIP ONLY</span></div>
+              <p className="section-sub">Your review is linked to a completed booking, so visitors can trust it came from a real POVAA customer.</p>
               <form className="vayo-review-form" onSubmit={submitCustomerReview}>
                 <div className="field"><label htmlFor="review-booking">SELECT COMPLETED TRIP</label><select id="review-booking" value={reviewBookingId} onChange={(e) => setReviewBookingId(e.target.value)} required><option value="">Choose a trip</option>{myBookings.filter((b) => b.status === "completed" && !customerReviews.some((r) => r.booking_id === b.id)).map((b) => <option key={b.id} value={b.id}>{b.pickup} → {b.destination || "Flexible"} · #{b.id.slice(0, 7).toUpperCase()}</option>)}</select></div>
                 <div className="field"><label htmlFor="review-rating">YOUR RATING</label><select id="review-rating" value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))}><option value={5}>★★★★★ — Excellent</option><option value={4}>★★★★☆ — Very good</option><option value={3}>★★★☆☆ — Good</option><option value={2}>★★☆☆☆ — Fair</option><option value={1}>★☆☆☆☆ — Poor</option></select></div>
@@ -1644,14 +1644,14 @@ export default function VayoApp() {
 
       {view === "driver" && (
         <main className="page-content">
-          <div className="page-heading"><div><div className="eyebrow">Partner with VAYO</div><h1>Driver desk</h1><p className="section-sub">Manage your driver application and assigned trips.</p></div><span className="status approved">{profile?.role === "driver" ? "Verified partner" : "Driver application"}</span></div>
+          <div className="page-heading"><div><div className="eyebrow">Partner with POVAA</div><h1>Driver desk</h1><p className="section-sub">Manage your driver application and assigned trips.</p></div><span className="status approved">{profile?.role === "driver" ? "Verified partner" : "Driver application"}</span></div>
           {profile?.role !== "driver" ? <div className="application-card">
-            <div className="service-icon"><CarFront size={21}/></div><h2>Drive with VAYO</h2><p>Apply to become a VAYO driver in Mananthavady. Our team will verify your identity and driving documents before activating your driver account.</p>
-            <a className="help-contact-card" href="tel:9961441424" aria-label="Call VAYO at 9961441424">
+            <div className="service-icon"><CarFront size={21}/></div><h2>Drive with POVAA</h2><p>Apply to become a POVAA driver in Mananthavady. Our team will verify your identity and driving documents before activating your driver account.</p>
+            <a className="help-contact-card" href="tel:9961441424" aria-label="Call POVAA at 9961441424">
               <span className="help-contact-icon"><Phone size={15}/></span>
-              <span><small>CALL VAYO FOR DRIVER ENQUIRIES</small><strong>9961441424</strong></span>
+              <span><small>CALL POVAA FOR DRIVER ENQUIRIES</small><strong>9961441424</strong></span>
             </a>
-            {application ? <><div className={`status ${application.status}`}>{prettyStatus(application.status)}</div><div className="notice"><ShieldCheck size={16}/> Your application is on file. You can use this page to check the review status. Approval is completed by the VAYO admin team.</div></> : <form onSubmit={submitDriverApplication}>
+            {application ? <><div className={`status ${application.status}`}>{prettyStatus(application.status)}</div><div className="notice"><ShieldCheck size={16}/> Your application is on file. You can use this page to check the review status. Approval is completed by the POVAA admin team.</div></> : <form onSubmit={submitDriverApplication}>
               <div className="field"><label htmlFor="drivername">FULL NAME</label><input id="drivername" value={appName} onChange={(e) => setAppName(e.target.value)} placeholder="Name as on your licence" autoComplete="name" required/></div>
               <div className="field"><label htmlFor="driverphone">PHONE NUMBER</label><input id="driverphone" type="tel" inputMode="tel" autoComplete="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Enter your phone number" maxLength={20} required/></div>
               <div className="field"><label htmlFor="licence">DRIVING LICENCE NUMBER</label><input id="licence" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} placeholder="Enter your licence number" required/></div>
@@ -1660,7 +1660,7 @@ export default function VayoApp() {
             </form>}
           </div> : <>
             <section className="vayo-driver-welcome">
-              <div className="vayo-driver-welcome-copy"><span className="vayo-driver-kicker">YOUR DRIVER WORKSPACE</span><h2>Welcome, {profile?.full_name || "VAYO partner"}.</h2><p>Keep your profile up to date and manage every assigned journey from here.</p></div>
+              <div className="vayo-driver-welcome-copy"><span className="vayo-driver-kicker">YOUR DRIVER WORKSPACE</span><h2>Welcome, {profile?.full_name || "POVAA partner"}.</h2><p>Keep your profile up to date and manage every assigned journey from here.</p></div>
               <div className="vayo-driver-welcome-badge"><ShieldCheck size={17}/><span>Verified partner</span></div>
             </section>
             <div className="vayo-driver-kpis">
@@ -1673,8 +1673,8 @@ export default function VayoApp() {
               <div className="vayo-driver-profile-layout">
                 <div className="vayo-driver-profile-preview">
                   {(driverPhotoPreview || driverPhotoUrl.trim()) ? <img src={driverPhotoPreview || driverPhotoUrl} alt="Your driver profile"/> : <span className="vayo-driver-avatar-fallback">{(profile?.full_name || "V").trim().charAt(0).toUpperCase()}</span>}
-                  <strong>{profile?.full_name || "VAYO driver"}</strong><span>{driverExperience || "0"} years driving experience</span>
-                  <small><ShieldCheck size={12}/> VAYO verified driver</small>
+                  <strong>{profile?.full_name || "POVAA driver"}</strong><span>{driverExperience || "0"} years driving experience</span>
+                  <small><ShieldCheck size={12}/> POVAA verified driver</small>
                 </div>
                 <form className="vayo-driver-profile-form" onSubmit={saveDriverProfile}>
                   <div className="field vayo-photo-upload-field">
@@ -1692,8 +1692,8 @@ export default function VayoApp() {
   {driverPhotoFile && <button type="button" className="small-button" onClick={() => { setDriverPhotoFile(null); setDriverPhotoPreview(""); const input = document.getElementById("driver-photo-file") as HTMLInputElement | null; if (input) input.value = ""; }}>Remove selected photo</button>}
 </div>
                   <div className="field"><label htmlFor="driver-experience">YEARS OF DRIVING EXPERIENCE</label><input id="driver-experience" type="number" min="0" max="60" value={driverExperience} onChange={(e) => setDriverExperience(e.target.value)} required/></div>
-                  <div className="field"><label htmlFor="driver-bio">ABOUT YOU</label><textarea id="driver-bio" rows={3} maxLength={280} value={driverBio} onChange={(e) => setDriverBio(e.target.value)} placeholder="Introduce yourself to VAYO customers…"/></div>
-                  <small className="vayo-driver-form-hint">Use a clear, professional photo and a short introduction. Your name and phone number come from your VAYO account.</small>
+                  <div className="field"><label htmlFor="driver-bio">ABOUT YOU</label><textarea id="driver-bio" rows={3} maxLength={280} value={driverBio} onChange={(e) => setDriverBio(e.target.value)} placeholder="Introduce yourself to POVAA customers…"/></div>
+                  <small className="vayo-driver-form-hint">Use a clear, professional photo and a short introduction. Your name and phone number come from your POVAA account.</small>
                   <button className="button button-dark" type="submit" disabled={driverProfileBusy}>{driverProfileBusy ? <Loader2 size={14} className="spinner"/> : <CheckCircle2 size={14}/>} Save profile</button>
                 </form>
               </div>
@@ -1703,7 +1703,7 @@ export default function VayoApp() {
               <div className="vayo-driver-trip-filters">
                 {[{id:"active",label:"Active"},{id:"assigned",label:"New assignments"},{id:"driver_on_way",label:"On the way"},{id:"in_progress",label:"In progress"},{id:"completed",label:"Completed"},{id:"all",label:"All trips"}].map((item) => <button type="button" key={item.id} className={driverTripFilter === item.id ? "active" : ""} onClick={() => setDriverTripFilter(item.id)}>{item.label}{item.id === "active" ? <b>{driverActiveTrips.length}</b> : item.id === "completed" ? <b>{driverCompletedTrips.length}</b> : null}</button>)}
               </div>
-              {visibleDriverTrips.length === 0 ? <div className="empty-state"><span className="empty-icon"><Navigation size={21}/></span><div>{assignedBookings.length === 0 ? "No assigned trips yet" : "No trips in this category"}</div><p>{assignedBookings.length === 0 ? "New trips assigned by VAYO will appear here." : "Choose another filter to see your other trips."}</p></div> : <div className="vayo-driver-trip-list">{visibleDriverTrips.map((b) => <article className="vayo-driver-trip-card" key={b.id}>
+              {visibleDriverTrips.length === 0 ? <div className="empty-state"><span className="empty-icon"><Navigation size={21}/></span><div>{assignedBookings.length === 0 ? "No assigned trips yet" : "No trips in this category"}</div><p>{assignedBookings.length === 0 ? "New trips assigned by POVAA will appear here." : "Choose another filter to see your other trips."}</p></div> : <div className="vayo-driver-trip-list">{visibleDriverTrips.map((b) => <article className="vayo-driver-trip-card" key={b.id}>
                 <div className="vayo-driver-trip-top"><div><span className="vayo-driver-trip-id">BOOKING #{b.id.slice(0,7).toUpperCase()}</span><strong>{b.scheduled_at ? new Date(b.scheduled_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "As soon as possible"}</strong></div><span className={`status ${b.status}`}>{prettyStatus(b.status)}</span></div>
                 <div className="vayo-driver-trip-route"><div><small>PICKUP</small><strong>{b.pickup}</strong></div><ArrowRight size={17}/><div><small>DESTINATION</small><strong>{b.destination || "Flexible route"}</strong></div></div>
                 <div className="vayo-driver-trip-details"><span><CarFront size={14}/>{services.find((item) => item.id === b.service_type)?.title ?? b.service_type}</span><span><Wallet size={14}/>{b.quoted_fare !== null ? rupees(b.quoted_fare) : "Fare not set"}</span><span><Clock3 size={14}/>{b.service_type === "hourly" ? `${b.duration_hours ?? "—"} hours` : b.service_type === "full_day" ? `${b.duration_hours ? b.duration_hours/24 : 1} day(s)` : "One journey"}</span></div>
@@ -1717,7 +1717,7 @@ export default function VayoApp() {
 
       {view === "admin" && (
         <main className="page-content">
-          {profile?.role !== "admin" ? <div className="application-card"><span className="empty-icon"><ShieldCheck size={22}/></span><h2>Admin access required</h2><p>This area is restricted to authorized VAYO administrators. Admin role must be granted securely in the Supabase database.</p></div> : <>
+          {profile?.role !== "admin" ? <div className="application-card"><span className="empty-icon"><ShieldCheck size={22}/></span><h2>Admin access required</h2><p>This area is restricted to authorized POVAA administrators. Admin role must be granted securely in the Supabase database.</p></div> : <>
             <div className="page-heading"><div><div className="eyebrow">Operations control</div><h1>Admin dashboard</h1><p className="section-sub">Review requests, set fares and approve driver partners.</p></div><button className="button button-outline" onClick={() => { void refreshBookings(); void refreshAdminData(); void refreshAdminAnalytics(); }}>Refresh data</button></div>
             <div className="admin-metrics-grid">
               <div className="admin-metric-card"><span className="admin-metric-icon"><ClipboardList size={18}/></span><div className="admin-metric-label">Bookings today</div><div className="admin-metric-value">{adminTodayBookings}</div><small>Requests received today</small></div>
@@ -1888,7 +1888,7 @@ export default function VayoApp() {
 
       <footer className="site-footer footer-showcase" id="site-footer">
         <div className="footer-showcase-links">
-          <nav className="footer-column" aria-label="VAYO services">
+          <nav className="footer-column" aria-label="POVAA services">
             <h3>SERVICES</h3>
             <button onClick={() => goToHomeSection("book-driver")}>Book a driver</button>
             <button onClick={() => goToHomeSection("services")}>One-way trips</button>
@@ -1904,16 +1904,16 @@ export default function VayoApp() {
             <span className="footer-column-note">Starting locally, with more journeys ahead.</span>
           </section>
 
-          <nav className="footer-column" aria-label="About VAYO">
+          <nav className="footer-column" aria-label="About POVAA">
             <h3>COMPANY</h3>
-            <button onClick={() => goToHomeSection("top")}>About VAYO</button>
-            <button onClick={() => go("driver")}>Drive with VAYO</button>
+            <button onClick={() => goToHomeSection("top")}>About POVAA</button>
+            <button onClick={() => go("driver")}>Drive with POVAA</button>
             <button onClick={() => goToHomeSection("help")}>Help &amp; support</button>
             <button onClick={() => goToHomeSection("charges")}>How fares work</button>
           </nav>
 
-          <nav className="footer-column" aria-label="VAYO portals">
-            <h3>YOUR VAYO</h3>
+          <nav className="footer-column" aria-label="POVAA portals">
+            <h3>YOUR POVAA</h3>
             <button onClick={() => user ? go("bookings") : openAuth("signin")}>My bookings</button>
             <button onClick={() => go("tracking")}>My bookings</button>
             <button onClick={() => go("driver")}>Driver portal</button>
@@ -1922,7 +1922,7 @@ export default function VayoApp() {
         </div>
 
         <div className="footer-bottom footer-showcase-meta">
-          <span>© {new Date().getFullYear()} VAYO. ALL RIGHTS RESERVED.</span>
+          <span>© {new Date().getFullYear()} POVAA. ALL RIGHTS RESERVED.</span>
           <div className="footer-legal-links">
             <Link href="/terms">TERMS &amp; CONDITIONS</Link>
             <Link href="/privacy">PRIVACY POLICY</Link>
@@ -1931,7 +1931,7 @@ export default function VayoApp() {
 
         <div
           className="footer-showcase-stage"
-          aria-label="VAYO — your car, your journey, our driver"
+          aria-label="POVAA — your car, your journey, our driver"
           onPointerMove={handleFooterPointerMove}
           onPointerLeave={resetFooterPointer}
           onPointerCancel={resetFooterPointer}
@@ -2030,7 +2030,7 @@ export default function VayoApp() {
             </svg>
           </div>
 
-          <div className="footer-showcase-wordmark" aria-hidden="true">VAYO</div>
+          <div className="footer-showcase-wordmark" aria-hidden="true">POVAA</div>
         </div>
       </footer>
 
@@ -2038,20 +2038,20 @@ export default function VayoApp() {
         <div className="vayo-receipt-print-root">
           <article className="vayo-digital-receipt">
             <header className="vayo-receipt-header">
-              <div className="vayo-receipt-brand">VAYO<span>.</span></div>
+              <div className="vayo-receipt-brand">POVAA<span>.</span></div>
               <div className="vayo-receipt-paid">TRIP COMPLETED</div>
-              <p>Thank you for travelling with VAYO</p>
+              <p>Thank you for travelling with POVAA</p>
             </header>
             <div className="vayo-receipt-title"><div><small>DIGITAL TRIP RECEIPT</small><h1>Journey receipt</h1></div><div className="vayo-receipt-id">BOOKING ID<strong>#{selectedReceipt.id.slice(0, 7).toUpperCase()}</strong></div></div>
             <div className="vayo-receipt-grid">
-              <div><small>PASSENGER</small><strong>{selectedReceipt.customer?.[0]?.full_name || profile?.full_name || "VAYO customer"}</strong></div>
+              <div><small>PASSENGER</small><strong>{selectedReceipt.customer?.[0]?.full_name || profile?.full_name || "POVAA customer"}</strong></div>
               <div><small>DRIVER</small><strong>{selectedReceipt.assigned_driver?.[0]?.full_name || "Driver details unavailable"}</strong></div>
               <div><small>SERVICE</small><strong>{services.find((s) => s.id === selectedReceipt.service_type)?.title ?? selectedReceipt.service_type}{selectedReceipt.duration_hours ? ` · ${selectedReceipt.duration_hours} hours` : ""}</strong></div>
               <div><small>TRIP DATE</small><strong>{formatDateTime(selectedReceipt.scheduled_at, "On-demand booking")}</strong></div>
             </div>
             <div className="vayo-receipt-route"><small>JOURNEY DETAILS</small><div><span>FROM</span><strong>{selectedReceipt.pickup}</strong></div><div><span>TO</span><strong>{selectedReceipt.destination || "Flexible destination"}</strong></div></div>
             <div className="vayo-receipt-total"><div><small>TOTAL TRIP FARE</small><strong>{selectedReceipt.quoted_fare !== null ? rupees(Number(selectedReceipt.quoted_fare)) : "Fare not recorded"}</strong></div><span>PAID / COMPLETED SERVICE</span></div>
-            <footer className="vayo-receipt-footer"><strong>VAYO</strong><span>Move with confidence.</span><small>Receipt generated on {formatDateTime(new Date().toISOString(), "Today")}. This is a digital trip receipt for your records.</small></footer>
+            <footer className="vayo-receipt-footer"><strong>POVAA</strong><span>Move with confidence.</span><small>Receipt generated on {formatDateTime(new Date().toISOString(), "Today")}. This is a digital trip receipt for your records.</small></footer>
             <div className="vayo-receipt-screen-actions"><button className="button button-dark" onClick={() => window.print()}><FileText size={14}/> Print / Save as PDF</button><button className="small-button" onClick={() => setSelectedReceipt(null)}>Close</button></div>
           </article>
         </div>
@@ -2062,7 +2062,7 @@ export default function VayoApp() {
           <button className="modal-close" aria-label="Close" onClick={() => { setAuthOpen(false); setAuthError(""); setAuthMessage(""); }}><X size={16}/></button>
           <span className="brand-mark"><KeyRound size={20}/></span>
           <h2>Driver &amp; Admin sign in</h2>
-          <p>This portal is reserved for approved VAYO drivers and administrators.</p>
+          <p>This portal is reserved for approved POVAA drivers and administrators.</p>
           <form onSubmit={submitAuth}>
             {authMode === "signup" && <div className="field"><label htmlFor="username">USERNAME / DISPLAY NAME</label><input id="username" className="input" type="text" autoComplete="name" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Your name" minLength={2} maxLength={60} required/></div>}
             <div className="field"><label htmlFor="email">EMAIL ADDRESS</label><input id="email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required/></div>
@@ -2073,8 +2073,8 @@ export default function VayoApp() {
               {authBusy ? <Loader2 size={15} className="spinner"/> : <KeyRound size={14}/>} {authMode === "signup" ? "Create account" : "Sign in"} <ArrowRight size={14}/>
             </button>
           </form>
-          <p className="form-hint" style={{ marginTop: 12 }}>Need driver access? Contact VAYO to apply and receive your portal credentials.</p>
-          <div className="notice"><ShieldCheck size={15}/> Passwords are managed securely. Use the email address issued for your VAYO staff account.</div>
+          <p className="form-hint" style={{ marginTop: 12 }}>Need driver access? Contact POVAA to apply and receive your portal credentials.</p>
+          <div className="notice"><ShieldCheck size={15}/> Passwords are managed securely. Use the email address issued for your POVAA staff account.</div>
         </div>
       </div>}
     </div>
