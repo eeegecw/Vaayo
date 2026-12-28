@@ -6819,8 +6819,9 @@ table td, table th { border-color: var(--povaa-line) !important; }
   white-space: nowrap !important;
 }
 .hero.vayo-poster-hero .poster-cta-right .poster-pill-button {
-  background: transparent !important;
-  color: #0b3529 !important;
+  background: #0b4935 !important;
+  color: #fffdf7 !important;
+  border-color: #0b4935 !important;
 }
 .hero.vayo-poster-hero > .poster-bottom-rule {
   width: 100% !important;
