@@ -1324,7 +1324,7 @@ export default function PovaaApp() {
             <div className="poster-bottom-rule" />
             <div className="poster-bottom-meta">
               <span>STARTING IN WAYANAD, KERALA</span>
-              <span>YOUR CAR STAYS YOURS <i>·</i> POVAA / 01</span>
+              <span>YOUR CAR STAYS YOURS</span>
             </div>
           </main>
 
