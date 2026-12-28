@@ -8,18 +8,18 @@ const siteUrl = "https://vaayo.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "VAYO | Book a Driver",
-    template: "%s | VAYO",
+    default: "POVAA | Book a Driver",
+    template: "%s | POVAA",
   },
   description:
-    "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with VAYO.",
-  applicationName: "VAYO",
+    "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with POVAA.",
+  applicationName: "POVAA",
   alternates: { canonical: "/" },
   verification: {
     google: "81s0LAohPzqKh8mj64nZfTwuRmxJXDFo5K43j-7RwUc",
   },
   keywords: [
-    "VAYO",
+    "POVAA",
     "book a driver",
     "driver for own car",
     "one way driver booking",
@@ -30,28 +30,28 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    siteName: "VAYO",
-    title: "VAYO | Book a Driver",
+    siteName: "POVAA",
+    title: "POVAA | Book a Driver",
     description:
-      "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with VAYO.",
+      "Book a professional driver for your own car. Choose one-way, hourly or full-day driver bookings with POVAA.",
     locale: "en_IN",
   },
   twitter: {
     card: "summary",
-    title: "VAYO | Book a Driver",
+    title: "POVAA | Book a Driver",
     description:
-      "Book a professional driver for your own car with VAYO.",
+      "Book a professional driver for your own car with POVAA.",
   },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
   },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "VAYO" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "POVAA" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f0e6f0",
+  themeColor: "#fbf7f0",
   width: "device-width",
   initialScale: 1,
 };
@@ -62,10 +62,10 @@ const structuredData = {
     {
       "@type": "Organization",
       "@id": siteUrl + "/#organization",
-      name: "VAYO",
+      name: "POVAA",
       url: siteUrl,
       description:
-        "VAYO helps customers book drivers for their own cars in Mananthavady and nearby parts of Wayanad, Kerala, India.",
+        "POVAA helps customers book drivers for their own cars in Mananthavady and nearby parts of Wayanad, Kerala, India.",
       areaServed: [
         { "@type": "City", name: "Mananthavady" },
         { "@type": "AdministrativeArea", name: "Wayanad, Kerala, India" },
@@ -74,7 +74,7 @@ const structuredData = {
     {
       "@type": "WebSite",
       "@id": siteUrl + "/#website",
-      name: "VAYO",
+      name: "POVAA",
       url: siteUrl,
       publisher: { "@id": siteUrl + "/#organization" },
       inLanguage: "en-IN",
