@@ -1400,9 +1400,6 @@ export default function PovaaApp() {
                 <p>Review the quote and choose whether to accept it. The booking moves ahead after you agree.</p>
               </article>
             </div>
-            <button className="pricing-cta" onClick={() => document.getElementById("book-driver")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-              See booking form <ArrowRight size={16}/>
-            </button>
           </section>
 
           <section className="section" id="services">
