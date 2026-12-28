@@ -7424,3 +7424,47 @@ table td, table th { border-color: var(--povaa-line) !important; }
   .hero.vayo-poster-hero>.poster-bottom-meta{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;padding:0!important;font-size:9px!important;line-height:1.4!important;letter-spacing:.09em!important;overflow-wrap:anywhere!important}
 }
 @media (max-width:360px){.hero.vayo-poster-hero{padding-right:14px!important;padding-left:14px!important}.hero.vayo-poster-hero>.poster-title-wrap>h1.poster-title{font-size:55px!important}.hero.vayo-poster-hero .poster-cta-column strong{font-size:16px!important}.hero.vayo-poster-hero .poster-pill-button{font-size:9px!important}}
+
+
+/* Mobile hero alignment refinement: centre the POVAA/RIDE lockup and balance
+   the trip details against the Wayanad label without changing desktop. */
+@media (max-width: 680px) {
+  .hero.vayo-poster-hero > .poster-title-wrap {
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .hero.vayo-poster-hero > .poster-title-wrap > h1.poster-title {
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .hero.vayo-poster-hero .poster-ride-word {
+    align-self: center !important;
+    margin: 7px 0 0 !important;
+    text-align: center !important;
+  }
+  .hero.vayo-poster-hero > .poster-headline-row {
+    align-items: end !important;
+  }
+  .hero.vayo-poster-hero > .poster-headline-row .poster-meta-right.poster-meta-large {
+    align-items: flex-end !important;
+    justify-content: flex-end !important;
+    align-self: end !important;
+    max-width: 100% !important;
+    padding-bottom: 1px !important;
+  }
+  .hero.vayo-poster-hero .poster-meta-right.poster-meta-large span {
+    font-size: clamp(8px, 2.15vw, 10px) !important;
+    letter-spacing: .07em !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+  }
+  .hero.vayo-poster-hero .poster-meta-right.poster-meta-large strong {
+    max-width: 100% !important;
+    font-size: clamp(9px, 2.45vw, 11px) !important;
+    line-height: 1.25 !important;
+    letter-spacing: .015em !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+}
